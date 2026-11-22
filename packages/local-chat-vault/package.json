@@ -64,5 +64,8 @@
         }
       ]
     }
+  },
+  "scripts": {
+    "test": "node test/render.mjs"
   }
 }
