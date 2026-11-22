@@ -1,0 +1,68 @@
+{
+  "name": "local-chat-vault",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Back up every conversation to phone storage and merge them back on another device.",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "对话随身带",
+      "en": "Chat Vault"
+    },
+    "icon": "archive",
+    "contributes": {
+      "session.actions": [
+        {
+          "id": "save-one",
+          "label": {
+            "zh": "备份这条对话",
+            "en": "Back up chat"
+          },
+          "icon": "save"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "status",
+          "icon": "archive",
+          "panel": "vault"
+        }
+      ],
+      "panels": [
+        {
+          "id": "vault",
+          "title": {
+            "zh": "对话随身带",
+            "en": "Chat Vault"
+          },
+          "icon": "archive",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        },
+        {
+          "id": "models",
+          "title": {
+            "zh": "模型账号",
+            "en": "Model accounts"
+          },
+          "icon": "model",
+          "placement": [
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}

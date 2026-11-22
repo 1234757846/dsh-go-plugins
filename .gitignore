@@ -1,0 +1,13 @@
+# 本机状态、凭据和备份一律不进仓库
+node_modules/
+*.bak
+*.bak-*
+*.log
+.DS_Store
+.sync-config.json
+chat-vault-sync.json
+chat-vault.json
+workbuddy-account.json
+workbuddy-checkin.json
+*.tgz
+*.zip

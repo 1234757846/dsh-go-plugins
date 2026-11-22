@@ -1,0 +1,57 @@
+{
+  "name": "local-workbuddy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wire the WorkBuddy gateway (OpenAI-compatible, on this phone) into DSH: status strip, native panel, model discovery and one-tap profile sync.",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "WorkBuddy 网关",
+      "en": "WorkBuddy Gateway"
+    },
+    "icon": "cloud",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open",
+          "label": {
+            "zh": "WorkBuddy",
+            "en": "WorkBuddy"
+          },
+          "icon": "cloud"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "gw",
+          "icon": "cloud",
+          "panel": "gateway"
+        }
+      ],
+      "panels": [
+        {
+          "id": "gateway",
+          "title": {
+            "zh": "WorkBuddy 网关",
+            "en": "WorkBuddy"
+          },
+          "icon": "cloud",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        }
+      ]
+    }
+  }
+}
