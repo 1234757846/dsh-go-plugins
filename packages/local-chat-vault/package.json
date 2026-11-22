@@ -62,6 +62,32 @@
             "features"
           ]
         }
+      ],
+      "composer.actions": [
+        {
+          "id": "open-vault",
+          "label": {
+            "zh": "对话备份",
+            "en": "Chat vault"
+          },
+          "icon": "archive",
+          "effect": {
+            "type": "open",
+            "page": "panel:vault"
+          }
+        },
+        {
+          "id": "open-models",
+          "label": {
+            "zh": "模型账号",
+            "en": "Accounts"
+          },
+          "icon": "model",
+          "effect": {
+            "type": "open",
+            "page": "panel:models"
+          }
+        }
       ]
     }
   },
