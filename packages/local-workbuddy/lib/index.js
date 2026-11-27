@@ -6,7 +6,7 @@
 // and keeps the daily check-in from being missed.
 import fs from 'node:fs'
 import path from 'node:path'
-import { apiKey, baseURL, checkin, dshHome, overview, probe, testChat } from './gateway.js'
+import { apiKey, baseURL, checkin, checkModels, dshHome, overview, probe, testChat } from './gateway.js'
 import { launchApp } from './launch.js'
 import { defaultProvider, readApplied, sync } from './config.js'
 import { displayName, modelSubtitle } from './names.js'
@@ -53,6 +53,9 @@ export function apply(ctx) {
     checkinNote: '',
     accounts: [],
     selectedUid: '',
+    usable: [],
+    unusable: [],
+    checkedModelsAt: 0,
   }
   /** panel data emitters */
   const panelEmitters = new Set()
@@ -119,6 +122,37 @@ export function apply(ctx) {
     } catch {}
   }
 
+  const modelCheckFile = () => path.join(dshHome(), 'dsh-go', 'workbuddy-model-check.json')
+
+  /** Cached availability, only when measured today and covering these models. */
+  function readModelCheck(models) {
+    let raw
+    try {
+      raw = JSON.parse(fs.readFileSync(modelCheckFile(), 'utf8'))
+    } catch {
+      return null
+    }
+    const when = typeof raw?.checkedAt === 'number' ? new Date(raw.checkedAt) : new Date(0)
+    const today = localDate()
+    const localWhen = `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')}`
+    if (localWhen !== today || !Array.isArray(raw.usableIds) || !Array.isArray(raw.unusable)) return null
+    const ids = models.map((model) => model.id)
+    if (raw.usableIds.length + raw.unusable.length !== ids.length) return null
+    if (!ids.every((id) => raw.usableIds.includes(id) || raw.unusable.some((entry) => entry.id === id))) return null
+    return raw
+  }
+
+  function writeModelCheck(result) {
+    try {
+      fs.mkdirSync(path.dirname(modelCheckFile()), { recursive: true })
+      fs.writeFileSync(modelCheckFile(), `${JSON.stringify({
+        checkedAt: result.checkedAt,
+        usableIds: result.usable.map((model) => model.id),
+        unusable: result.unusable.map((entry) => ({ id: entry.model.id, reason: entry.reason })),
+      })}\n`, 'utf8')
+    } catch {}
+  }
+
   function readMarker() {
     try {
       const raw = JSON.parse(fs.readFileSync(markerFile(), 'utf8'))
@@ -165,6 +199,15 @@ export function apply(ctx) {
       state.error = result.error
       state.models = result.models
       state.modelCount = result.models.length
+      const cachedCheck = readModelCheck(result.models)
+      if (cachedCheck !== null) {
+        state.usable = result.models.filter((model) => cachedCheck.usableIds.includes(model.id))
+        state.unusable = cachedCheck.unusable.map((entry) => ({
+          model: result.models.find((model) => model.id === entry.id) ?? { id: entry.id, name: entry.id },
+          reason: entry.reason,
+        }))
+        state.checkedModelsAt = cachedCheck.checkedAt
+      }
       state.appliedIds = appliedIds
       state.appliedCount = result.models.filter((model) => appliedIds.has(model.id)).length
       state.missing = Math.max(0, state.modelCount - state.appliedCount)
@@ -243,6 +286,11 @@ export function apply(ctx) {
     }
   }
 
+  /** Models we trust: measured ones, or all before any measurement. */
+  function usableModels() {
+    return state.checkedModelsAt !== 0 ? state.usable : state.models
+  }
+
   function snapshot() {
     const when = state.checkedAt === 0 ? null : new Date(state.checkedAt)
     const clock = when === null
@@ -266,6 +314,8 @@ export function apply(ctx) {
           ? '；已自动拉起 WorkBuddy App，等它起来再点刷新'
           : `；自动拉起失败（${state.launch.reason === 'no-adb' ? '环境里没有 adb' : state.launch.reason === 'no-device' ? 'ADB 没连上手机' : state.launch.reason}）`
       notice = `网关没响应（${errorText(state.error)}）：需要 WorkBuddy 控制台开着${woke}`
+    } else if (state.unusable.length > 0) {
+      notice = `网关在线：${state.usable.length} 个可用、${state.unusable.length} 个不可用；同步时只写可用的`
     } else if (state.missing > 0) {
       notice = `网关在线，有 ${state.modelCount} 个模型，DSH 里还差 ${state.missing} 个；点「同步到 DSH」接入`
     } else if (!state.checkinDone) {
@@ -274,11 +324,15 @@ export function apply(ctx) {
       notice = `网关在线，${state.modelCount} 个模型都已接入，今天已签到`
     }
 
-    const items = state.models.map((model) => ({
-      title: displayName(model),
-      subtitle: modelSubtitle(model),
-      trailing: state.appliedIds.has(model.id) ? '已接入' : '待接入',
-    }))
+    const failed = new Map(state.unusable.map((entry) => [entry.model.id, entry.reason]))
+    const items = state.models.map((model) => {
+      const reason = failed.get(model.id)
+      return {
+        title: displayName(model),
+        subtitle: reason !== undefined ? `不可用：${reason.slice(0, 24)}` : modelSubtitle(model),
+        trailing: reason !== undefined ? '不可用' : state.appliedIds.has(model.id) ? '已接入' : '待接入',
+      }
+    })
 
     return {
       onlineText: state.online ? '在线' : '离线',
@@ -290,6 +344,7 @@ export function apply(ctx) {
         { label: '网关地址', value: baseURL() },
         { label: '账号', value: state.nickname !== '' ? state.nickname : (state.uid !== '' ? state.uid.slice(0, 8) : '—') },
         { label: '今日签到', value: state.checkinDone ? `已签${state.checkinNote !== '' ? `（${state.checkinNote}）` : ''}` : '未签' },
+        { label: '模型检测', value: state.checkedModelsAt === 0 ? '未检测' : `${state.usable.length} 可用 / ${state.unusable.length} 不可用` },
         { label: '已接入', value: state.online ? `${state.appliedCount}/${state.modelCount}` : '—' },
         { label: '延迟', value: state.online && state.latencyMs > 0 ? `${state.latencyMs} ms` : '—' },
         { label: '上次检查', value: clock },
@@ -384,18 +439,42 @@ export function apply(ctx) {
             return { toast: state.online ? `网关在线，${state.modelCount} 个模型` : errorText(state.error) }
           },
         }),
-        apply: () => ({
-          pending: { label: '正在写入配置', timeoutMs: 30_000 },
+        check: () => ({
+          pending: { label: '正在逐个测模型', timeoutMs: 60_000 },
           result: async () => {
             await refresh()
             if (!state.online) return { toast: errorText(state.error) }
-            const outcome = sync(state.models)
-            state.appliedIds = new Set(state.models.map((model) => model.id))
-            state.appliedCount = state.modelCount
+            const result = await checkModels(state.models)
+            state.usable = result.usable
+            state.unusable = result.unusable
+            state.checkedModelsAt = result.checkedAt
+            writeModelCheck(result)
+            push()
+            return { toast: `检测完：${result.usable.length} 个可用、${result.unusable.length} 个不可用` }
+          },
+        }),
+        apply: () => ({
+          pending: { label: '正在检测并写入', timeoutMs: 60_000 },
+          result: async () => {
+            await refresh()
+            if (!state.online) return { toast: errorText(state.error) }
+            if (state.checkedModelsAt === 0) {
+              const result = await checkModels(state.models)
+              state.usable = result.usable
+              state.unusable = result.unusable
+              state.checkedModelsAt = result.checkedAt
+              writeModelCheck(result)
+            }
+            const chosen = usableModels()
+            if (chosen.length === 0) return { toast: '全部模型都不可用，暂不写入' }
+            const outcome = sync(chosen)
+            state.appliedIds = new Set(chosen.map((model) => model.id))
+            state.appliedCount = chosen.length
             state.missing = 0
             push()
             const tail = outcome.added.length > 0 ? `新增 ${outcome.added.length}` : '已是最新'
-            return { toast: `已同步 ${outcome.total} 个模型（${tail}），重启引擎后生效` }
+            const skipped = state.unusable.length > 0 ? `，跳过 ${state.unusable.length} 个不可用` : ''
+            return { toast: `已同步 ${outcome.total} 个可用模型（${tail}${skipped}），重启引擎后生效` }
           },
         }),
         checkin: () => ({

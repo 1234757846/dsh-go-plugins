@@ -24,6 +24,24 @@ const KNOWN = {
   'cn:hy4flash-free': '混元 HY4 Flash 免费',
   'cn:hy4-preview-f': '混元 HY4 Preview',
   'cn:wb-lite': 'WorkBuddy 轻量版',
+  'global:auto': '自动路由 Auto',
+  'global:default-model': '默认路由',
+  'global:balanced-model': '均衡路由',
+  'global:fast-model': '快速路由',
+  'global:enhance-1.0': '增强 Enhance 1.0',
+  'global:glm-5.4': '智谱 GLM-5.4',
+  'global:glm-5.3': '智谱 GLM-5.3',
+  'global:glm-5.3-flash': '智谱 GLM-5.3 Flash',
+  'global:glm-5.2': '智谱 GLM-5.2',
+  'global:deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
+  'global:deepseek-v4.1-flash-sg': 'DeepSeek V4.1 Flash 新加坡',
+  'global:minimax-m3.1-flash': 'MiniMax M3.1 Flash',
+  'global:kimi-k3': 'Kimi K3',
+  'global:hy3': '混元 HY3',
+  'global:hy4std': '混元 HY4 标准版',
+  'global:hy4flash': '混元 HY4 Flash',
+  'global:hy4flash-free': '混元 HY4 Flash 免费',
+  'global:hy4-preview': '混元 HY4 Preview',
 }
 
 /** Prefix rules for ids the console adds later. */
@@ -38,12 +56,15 @@ const PREFIXES = [
   [/^hunyuan\b/i, '混元 '],
   [/^qwen\b/i, '通义 '],
   [/^wb\b/i, 'WorkBuddy '],
+  [/^gpt\b/i, 'OpenAI '],
+  [/^gemini\b/i, '谷歌 '],
+  [/^grok\b/i, 'xAI '],
 ]
 
 /** Drop the realm prefix and space out the hyphens inside a product code. */
 function bareName(model) {
   const raw = String(model.name ?? '').trim() || String(model.id ?? '')
-  return raw.replace(/^cn:/i, '').replace(/([A-Za-z0-9])-([A-Za-z])/g, '$1 $2')
+  return raw.replace(/^(cn|global):/i, '').replace(/([A-Za-z0-9])-([A-Za-z])/g, '$1 $2')
 }
 
 /**

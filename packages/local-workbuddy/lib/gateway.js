@@ -159,9 +159,12 @@ export async function checkin(uid) {
  * One tiny completion, to prove the gateway really answers (not just /models).
  * @returns {Promise<{ok: boolean, message: string, latencyMs: number}>}
  */
-export async function testChat(model) {
+export async function testChat(model, options = {}) {
   const key = apiKey()
   if (key === '') return { ok: false, message: 'missing-key', latencyMs: 0 }
+  const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0
+    ? options.timeoutMs
+    : 45000
   const started = Date.now()
   try {
     const response = await fetch(`${baseURL()}/chat/completions`, {
@@ -173,7 +176,7 @@ export async function testChat(model) {
         max_tokens: 16,
         stream: false,
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: options.signal ?? AbortSignal.timeout(timeoutMs),
     })
     const latencyMs = Date.now() - started
     if (!response.ok) {
@@ -185,5 +188,78 @@ export async function testChat(model) {
     return { ok: true, message: typeof reply === 'string' ? reply.slice(0, 40) : '', latencyMs }
   } catch (error) {
     return { ok: false, message: error?.name === 'TimeoutError' ? 'timeout' : 'offline', latencyMs: Date.now() - started }
+  }
+}
+
+/**
+ * Probe every model with one tiny completion and split the catalog into what
+ * really answers and what does not. Results keep the gateway's own order.
+ * @param {Array} models - entries from probe().
+ * @param {{concurrency?: number, timeoutMs?: number}} [options]
+ * @returns {Promise<{available: Array, unavailable: Array, checkedAt: number, durationMs: number}>}
+ */
+export async function checkModels(models, options = {}) {
+  const concurrency = Number.isInteger(options.concurrency) && options.concurrency > 0
+    ? options.concurrency
+    : 2
+  const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0
+    ? options.timeoutMs
+    : 18_000
+  const queue = Array.isArray(models) ? [...models] : []
+  const available = []
+  const unavailable = []
+  const started = Date.now()
+
+  const tryOne = async (model, waitMs = 0) => {
+    if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs))
+    try {
+      return await testChat(model.id, { timeoutMs })
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? 'error') }
+    }
+  }
+
+  // First pass, gentle: few parallel calls.
+  const worker = async () => {
+    while (queue.length > 0) {
+      const model = queue.shift()
+      const answer = await tryOne(model)
+      if (answer.ok) available.push(model)
+      else unavailable.push({ model, reason: String(answer.message ?? 'error').slice(0, 80) })
+    }
+  }
+  await Promise.all(Array.from(
+    { length: Math.max(1, Math.min(concurrency, queue.length)) },
+    worker,
+  ))
+
+  // Second pass, only for transient upstream errors, one at a time with a
+  // pause. 503 no_model_available means "all upstream accounts are busy",
+  // not "this model is gone" — retrying shortly usually succeeds.
+  if (unavailable.length > 0) {
+    const retry = []
+    for (const entry of unavailable) {
+      if (!/503|429|timeout|no_model/i.test(entry.reason)) {
+        retry.push(entry)
+        continue
+      }
+      const answer = await tryOne(entry.model, 1500)
+      if (answer.ok) available.push(entry.model)
+      else retry.push({ ...entry, reason: String(answer.message ?? entry.reason).slice(0, 80) })
+    }
+    unavailable.length = 0
+    unavailable.push(...retry)
+  }
+
+  const rank = new Map(models.map((model, index) => [model.id, index]))
+  available.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
+  unavailable.sort((a, b) => (rank.get(a.model.id) ?? 0) - (rank.get(b.model.id) ?? 0))
+  return {
+    usable: available,
+    unusable: unavailable,
+    available,
+    unavailable,
+    checkedAt: Date.now(),
+    durationMs: Date.now() - started,
   }
 }

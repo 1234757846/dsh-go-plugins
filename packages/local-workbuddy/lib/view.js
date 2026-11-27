@@ -25,10 +25,10 @@ export function panelView(caps) {
       {
         type: 'actions',
         items: [
+          { label: cn ? '检测模型' : 'Check', action: 'check', icon: 'search' },
+          { label: cn ? '同步可用' : 'Sync usable', action: 'apply', icon: 'download', style: 'primary' },
           { label: cn ? '刷新' : 'Refresh', action: 'refresh', icon: 'refresh' },
-          { label: cn ? '同步到 DSH' : 'Sync to DSH', action: 'apply', icon: 'download', style: 'primary' },
           { label: cn ? '签到' : 'Check in', action: 'checkin', icon: 'check' },
-          { label: cn ? '测一下' : 'Test', action: 'test', icon: 'play' },
         ],
       },
       { type: 'text', text: cn ? '网关里的模型' : 'Models on the gateway', tone: 'muted' },
