@@ -6,6 +6,8 @@
 |---|---|
 | [`local-chat-vault`](packages/local-chat-vault) | **对话随身带**：把全部对话备份到手机存储，并同步到一个网盘（任意 WebDAV）账号；换手机时把对话、模型配置、API Key、账号登录态和插件本身一起带过去 |
 | [`local-workbuddy`](packages/local-workbuddy) | **WorkBuddy 网关**：把手机上 WorkBuddy 控制台的 OpenAI 兼容网关接进 DSH，状态条、原生面板、模型发现、一键同步模型清单、自动签到 |
+| [`wb-aggregate`](packages/wb-aggregate) | **聚合网关服务**：把 WorkBuddy 多账号聚合成单一 OpenAI 兼容接口，限流/额度不足/无权限自动无感换号，模型 id 不变 |
+| [`local-aggregate`](packages/local-aggregate) | **聚合网关插件**：在 DSH 里看聚合网关的额度与用量，界面跟随系统语言 |
 
 两个插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
 

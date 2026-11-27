@@ -1,0 +1,10 @@
+{
+  "name": "wb-aggregate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "把手机上的 WorkBuddy 多账号聚合成单一 OpenAI 兼容网关：限流/额度不足/无权限时无感换号，模型 id 不变。",
+  "main": "lib/server.js",
+  "bin": { "wb-aggregate": "bin/start.mjs" },
+  "engines": { "node": ">=22" }
+}

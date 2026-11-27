@@ -1,0 +1,4 @@
+# plugin patch entry; name matches package.json
+- insert:
+    - id: local-aggregate
+      name: local-aggregate

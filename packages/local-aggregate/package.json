@@ -1,0 +1,57 @@
+{
+  "name": "local-aggregate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "聚合网关",
+      "en": "Aggregate Gateway"
+    },
+    "icon": "cloud",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open",
+          "label": {
+            "zh": "聚合",
+            "en": "Aggregate"
+          },
+          "icon": "cloud"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "gw",
+          "icon": "cloud",
+          "panel": "aggregate"
+        }
+      ],
+      "panels": [
+        {
+          "id": "aggregate",
+          "title": {
+            "zh": "聚合网关",
+            "en": "Aggregate"
+          },
+          "icon": "cloud",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        }
+      ]
+    }
+  },
+  "description": "把手机的 WorkBuddy 多账号聚合网关接进 DSH：跟随系统语言，显示额度与用量，支持复制 API 地址和密钥。"
+}
