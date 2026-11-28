@@ -1,0 +1,3 @@
+2437a553b9282e03b2a592f1f33ee61f74d5e3a1c622925d913c059e00dc1836  browser-bridge-firefox.xpi
+eada5ba5240bed58e1af5ec660c335f4dbc43d5b93a074cf06759599a76b0279  browser-bridge-chromium.zip
+db720c3f048c36c77fab77262f5ef6792fdc1d9d8aa51d103de86708205f2328  browser-bridge-chromium.crx

@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "builtAt": "2026-11-28T05:37:10.558Z",
+  "files": [
+    {
+      "name": "browser-bridge-firefox.xpi",
+      "size": 49347,
+      "sha256": "2437a553b9282e03b2a592f1f33ee61f74d5e3a1c622925d913c059e00dc1836"
+    },
+    {
+      "name": "browser-bridge-chromium.zip",
+      "size": 49531,
+      "sha256": "eada5ba5240bed58e1af5ec660c335f4dbc43d5b93a074cf06759599a76b0279"
+    },
+    {
+      "name": "browser-bridge-chromium.crx",
+      "size": 50124,
+      "sha256": "db720c3f048c36c77fab77262f5ef6792fdc1d9d8aa51d103de86708205f2328"
+    }
+  ]
+}
