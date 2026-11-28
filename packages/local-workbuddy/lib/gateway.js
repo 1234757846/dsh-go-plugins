@@ -54,15 +54,36 @@ export function apiKey() {
   return ''
 }
 
+/**
+ * The console's promo block: some models keep their list price but bill less
+ * (or nothing) while a campaign runs. /v1/models drops these fields, so they
+ * have to come from /panel/api/models.
+ */
+function promoOf(entry) {
+  const factor = Number(entry.promo_factor)
+  const credits = typeof entry.promo_credits === 'string' ? entry.promo_credits.trim() : ''
+  const label = typeof entry.promo_label === 'string' ? entry.promo_label.trim() : ''
+  const note = typeof entry.promo_note === 'string' ? entry.promo_note.trim() : ''
+  if (!Number.isFinite(factor) && credits === '' && label === '' && note === '') return null
+  return {
+    credits,
+    factor: Number.isFinite(factor) ? factor : undefined,
+    label,
+    note,
+  }
+}
+
 /** One model as the gateway describes it, flattened. */
 function modelOf(entry) {
   const efforts = Array.isArray(entry.reasoning_supported_efforts)
     ? entry.reasoning_supported_efforts.filter((name) => typeof name === 'string' && name !== 'off')
     : []
+  const promo = promoOf(entry)
   return {
     id: String(entry.id ?? ''),
     name: typeof entry.name === 'string' && entry.name !== '' ? entry.name : String(entry.id ?? ''),
     credits: typeof entry.credits === 'string' ? entry.credits : '',
+    promo,
     contextWindow: Number.isInteger(entry.context_length) ? entry.context_length : undefined,
     maxTokens: Number.isInteger(entry.max_output_tokens) ? entry.max_output_tokens : undefined,
     images: entry.supports_images === true,
@@ -102,7 +123,40 @@ export async function probe(signal) {
   }
   const raw = Array.isArray(body?.data) ? body.data : []
   const models = raw.map(modelOf).filter((model) => model.id !== '')
+  await mergePanel(models, signal)
   return { online: true, models, latencyMs: Date.now() - started }
+}
+
+/**
+ * Fold the console's own catalog into the OpenAI view: it carries the promo
+ * block (限时免费) that /v1/models leaves out, and the label that says whether
+ * a model really costs credits. Best effort: a failure leaves the list as is.
+ * @param {Array} models - entries built from /v1/models, mutated in place.
+ */
+async function mergePanel(models, signal) {
+  if (models.length === 0) return
+  let catalog
+  try {
+    const response = await fetch(`${baseURL().replace(/\/v1$/, '')}/panel/api/models`, {
+      headers: { Authorization: `Bearer ${apiKey()}` },
+      signal: signal ?? AbortSignal.timeout(6000),
+    })
+    if (!response.ok) return
+    const body = await response.json()
+    catalog = Array.isArray(body?.models) ? body.models : []
+  } catch {
+    return
+  }
+  const byId = new Map(catalog.map((entry) => [String(entry?.id ?? ''), entry]))
+  for (const model of models) {
+    const entry = byId.get(model.id)
+    if (entry === undefined) continue
+    const promo = promoOf(entry)
+    if (promo !== null) model.promo = promo
+    // The panel keeps the same "x0.00" spelling; it is the price list, so keep
+    // /v1/models when the panel leaves it blank (routing aliases do).
+    if (typeof entry.credits === 'string' && entry.credits.trim() !== '') model.credits = entry.credits.trim()
+  }
 }
 
 /**
