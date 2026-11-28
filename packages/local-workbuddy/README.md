@@ -5,6 +5,11 @@ WorkBuddy 控制台（手机上的 `com.workbuddy2api.panel`）会在本机开�
 
 - 输入框上方一条状态：`WorkBuddy 19 模型 · 已签` / `WorkBuddy 未连接`（点一下打开面板）
 - 输入框上方胶囊「WorkBuddy」：常驻，随时打开面板
+- 免费与否看网关的**实际计费**，不看名字：`/panel/api/models` 的 `promo_credits` / `promo_factor`
+  才算数（`cn:hy4flash-free` 标价 x0.03，实际限时免费），所以显示「限时免费」而不是「x0.03」
+- 模型名里**不再写倍率**：倍率只是标价，和实际扣费常不一致（例如有每日免费额度时实测 0 积分）。
+  倍率、实测扣费、上下文、看图、思考都放在面板列表的第二行
+- 同名模型才会加「中国 / 国际」区分（`cn:hy4flash` 和 `global:hy4flash`），其余保持最短
 - 模型名统一成「中文厂商前缀」：智谱 GLM-5.3、DeepSeek V4.1 Flash、Kimi K3.1 Pro、MiniMax M3.1 Flash、混元 HY4、小米 MiMo……（id 不变，只改显示名）
 - **状态条只在这条对话走 WorkBuddy 网关时出现**：判定是 provider（19 个网关模型任选都算），
   新对话看 profile 里的默认模型；走千问等直连 provider 时不显示（App 收到空文本会把状态条收起来），
