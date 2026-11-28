@@ -1,7 +1,11 @@
-// local-aggregate — the DSH face of the WorkBuddy account-pool gateway.
-// Talks only to the local aggregator on 127.0.0.1:7874. Chinese/English
-// follows the app's locale (caps.locale).
-const API = process.env.WB_AGG_BASE || 'http://127.0.0.1:7874'
+// local-aggregate — the DSH face (AND the engine) of the WorkBuddy account-pool
+// gateway. On load it starts an embedded OpenAI-compatible server on 7874, so
+// the plugin itself is the gateway: no separate process to keep alive.
+// Chinese/English follows the app's locale (caps.locale).
+import { config } from './config.js'
+import { startEmbedded, stats } from './server.js'
+
+const API = process.env.WB_AGG_BASE || `http://${config().host}:${config().port}`
 
 export const name = 'local-aggregate'
 
@@ -85,17 +89,17 @@ export function apply(ctx) {
     state.loading = true
     push(undefined)
     try {
-      const stats = await get('/stats')
+      const result = await get('/stats')
       state.online = true
       state.at = Date.now()
-      state.accounts = Array.isArray(stats.accounts) ? stats.accounts : []
-      state.totals = stats.usage?.totals ?? {}
-      state.metrics = stats.usage?.metrics ?? {}
-      state.realm = Array.isArray(stats.usage?.realm) ? stats.usage.realm : []
-      state.routed = stats.routed ?? 0
-      state.rotated = stats.rotated ?? 0
-      state.failed = stats.failed ?? 0
-      state.lastRotation = stats.lastRotation ?? null
+      state.accounts = Array.isArray(result.accounts) ? result.accounts : []
+      state.totals = result.usage?.totals ?? {}
+      state.metrics = result.usage?.metrics ?? {}
+      state.realm = Array.isArray(result.usage?.realm) ? result.usage.realm : []
+      state.routed = result.routed ?? stats().routed
+      state.rotated = result.rotated ?? stats().rotated
+      state.failed = result.failed ?? stats().failed
+      state.lastRotation = result.lastRotation ?? null
     } catch {
       state.online = false
     } finally {
@@ -103,6 +107,9 @@ export function apply(ctx) {
       push(undefined)
     }
   }
+
+  /** Start the embedded gateway once, when the engine mounts this plugin. */
+  const stopGateway = startEmbedded()
 
   ctx.inject(['dshGo'], (ctx) => {
     ctx.dshGo.on('open', () => ({ open: 'panel:aggregate' }))
@@ -170,5 +177,9 @@ export function apply(ctx) {
     })
   })
 
-  ctx.effect(() => () => { panelEmitters.clear(); stripEmitters.clear() })
+  ctx.effect(() => () => {
+    panelEmitters.clear()
+    stripEmitters.clear()
+    stopGateway?.()
+  })
 }
