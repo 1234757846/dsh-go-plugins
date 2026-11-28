@@ -1,0 +1,90 @@
+{
+  "name": "local-browser-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "把浏览器桥接内置进 dsh-go 引擎：注册 browser 工具驱动手机浏览器（Firefox / 支持扩展的 Chromium），一次性配对码换每个安装独立令牌，cookies 只回元数据，敏感命令走原生审批。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "scripts": {
+    "build:ext": "node extension/build.mjs",
+    "test": "node test/ws.test.mjs && node test/bridge.test.mjs && node test/tool.test.mjs"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "浏览器桥接",
+      "en": "Browser bridge"
+    },
+    "icon": "browser",
+    "contributes": {
+      "composer.strip": [
+        {
+          "id": "bb-strip",
+          "icon": "browser",
+          "panel": "bb"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "bb-open",
+          "label": {
+            "zh": "浏览器",
+            "en": "Browser"
+          },
+          "icon": "browser",
+          "panel": "bb"
+        }
+      ],
+      "panels": [
+        {
+          "id": "bb",
+          "title": {
+            "zh": "浏览器桥接",
+            "en": "Browser bridge"
+          },
+          "icon": "browser",
+          "placement": [
+            "features",
+            "session.tab",
+            "plugin"
+          ],
+          "presentation": "sheet"
+        },
+        {
+          "id": "bb-help",
+          "title": {
+            "zh": "安装扩展",
+            "en": "Install ext."
+          },
+          "icon": "downloads",
+          "placement": [
+            "features",
+            "plugin"
+          ]
+        }
+      ],
+      "composer.actions": [
+        {
+          "id": "bb-search",
+          "label": {
+            "zh": "搜网页",
+            "en": "Web search"
+          },
+          "icon": "search",
+          "effect": {
+            "type": "insert",
+            "text": "用浏览器帮我搜索："
+          }
+        }
+      ]
+    }
+  }
+}

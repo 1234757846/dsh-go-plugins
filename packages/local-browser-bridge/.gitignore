@@ -1,0 +1,4 @@
+build/
+release/
+extension/.key.pem
+node_modules/

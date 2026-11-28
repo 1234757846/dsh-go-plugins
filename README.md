@@ -8,8 +8,10 @@
 | [`local-workbuddy`](packages/local-workbuddy) | **WorkBuddy 网关**：把手机上 WorkBuddy 控制台的 OpenAI 兼容网关接进 DSH，状态条、原生面板、模型发现、一键同步模型清单、自动签到 |
 | [`wb-aggregate`](packages/wb-aggregate) | **聚合网关服务**：把 WorkBuddy 多账号聚合成单一 OpenAI 兼容接口，限流/额度不足/无权限自动无感换号，模型 id 不变 |
 | [`local-aggregate`](packages/local-aggregate) | **聚合网关插件**：在 DSH 里看聚合网关的额度与用量，界面跟随系统语言 |
+| [`local-browser-bridge`](packages/local-browser-bridge) | **浏览器桥接**：把 `browser` 工具内置进引擎，助手直接驱动手机浏览器搜索、读页面、点按填写；一次性配对码换本机令牌，敏感命令走原生审批 |
+| [`local-dsgo-better`](packages/local-dsgo-better) | **DSGO BETTER · 虚拟机中心**：体检本机能不能跑虚拟机，管 Linux / Windows / OpenHarmony 模板，按真实探测结果给可执行的路线 |
 
-两个插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
+这些插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
 
 ## 一键安装（含聚合网关）
 
@@ -58,6 +60,20 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 3. 输入框上方出现「WorkBuddy N 模型」，点开面板就能刷新模型、同步到 DSH、签到、试一次补全。
 
 细节见 [`packages/local-workbuddy/README.md`](packages/local-workbuddy/README.md)。
+
+## local-browser-bridge 快速上手
+
+1. 装插件并重启引擎：`dsh plugin --profile web add ~/dsh-go-plugins/packages/local-browser-bridge`。
+2. 「全部功能 → 浏览器桥接」→「开启桥接」→「生成配对码」。
+3. 手机浏览器装扩展（`node extension/build.mjs` 生成的 `.xpi` / `.zip` 在 `release/`），填配对码连回引擎。
+
+只监听 `127.0.0.1:8790`；cookie 只回元数据，敏感命令走 App 原生审批。细节见
+[`packages/local-browser-bridge/README.md`](packages/local-browser-bridge/README.md)。
+
+## local-dsgo-better 快速上手
+
+「全部功能 → DSGO BETTER · 虚拟机」→「重新体检」，先看这台手机能不能跑虚拟机，再按「这条路怎么走」挑路线。
+需要 `python3`。细节见 [`packages/local-dsgo-better/README.md`](packages/local-dsgo-better/README.md)。
 
 ## 在鸿蒙 / 卓易通上
 

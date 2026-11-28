@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DSH Go 浏览器桥接</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <strong>DSH Go 浏览器桥接</strong>
+      <span id="status" class="pill">读取中…</span>
+    </header>
+
+    <label>桥接地址
+      <input id="url" type="url" inputmode="url" placeholder="http://127.0.0.1:8790" autocomplete="off" />
+    </label>
+    <label>一次性配对码
+      <input id="code" type="text" inputmode="text" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false" />
+    </label>
+    <label>这个安装的名字（可选）
+      <input id="label" type="text" placeholder="例如 Firefox · 手机" autocomplete="off" />
+    </label>
+
+    <div class="row">
+      <button id="pair" class="primary">配对并连接</button>
+      <button id="reconnect">重连</button>
+    </div>
+    <div class="row">
+      <button id="disconnect" class="danger">断开</button>
+    </div>
+
+    <p id="hint" class="hint">配对码在 DSH 的「浏览器桥接」面板里生成，只能用一次；配对后本机会拿到自己的令牌。</p>
+    <p id="meta" class="meta"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

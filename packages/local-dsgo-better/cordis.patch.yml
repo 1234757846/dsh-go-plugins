@@ -1,0 +1,4 @@
+# id: unique; name must equal "name" in package.json.
+- insert:
+    - id: local-dsgo-better
+      name: local-dsgo-better

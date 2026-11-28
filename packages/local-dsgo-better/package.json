@@ -1,0 +1,43 @@
+{
+  "name": "local-dsgo-better",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DSGO BETTER · 虚拟机中心：体检本机能否跑虚拟机，管 Linux / Windows / OpenHarmony 模板，给出真能执行的安装方案。",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": { "zh": "DSGO BETTER · 虚拟机", "en": "DSGO BETTER · VM" },
+    "icon": "terminal",
+    "contributes": {
+      "composer.strip": [
+        { "id": "vm-strip", "icon": "terminal", "text": "虚拟机中心", "panel": "vmlab" }
+      ],
+      "composer.actions": [
+        { "id": "open-vm", "label": { "zh": "虚拟机", "en": "VMs" }, "icon": "terminal" }
+      ],
+      "panels": [
+        {
+          "id": "vmlab",
+          "title": { "zh": "虚拟机中心", "en": "VM Lab" },
+          "icon": "terminal",
+          "placement": ["features", "session.tab"]
+        },
+        {
+          "id": "vmplan",
+          "title": { "zh": "这条路怎么走", "en": "How to run it" },
+          "icon": "plan",
+          "placement": ["features", "session.tab"]
+        }
+      ]
+    }
+  }
+}
