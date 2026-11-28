@@ -11,17 +11,36 @@
 
 两个插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
 
-## 安装
+## 一键安装（含聚合网关）
+
+在 DSH 的**终端**里执行一条命令即可：克隆、装插件、把 WorkBuddy provider 指向聚合网关全部自动完成：
+
+```sh
+git clone https://github.com/1234757846/dsh-go-plugins.git ~/dsh-go-plugins
+cd ~/dsh-go-plugins && bash install.sh
+```
+
+然后去 App「**设置 → 引擎 → 重启引擎**」一次。重启后：
+
+- DSH 里选 WorkBuddy 模型，请求走 `http://127.0.0.1:7874/v1`（聚合网关）
+- 遇到限流 / 额度不足 / 无权限自动换下一个账号，**模型 id 不变**
+- 输入框上方出现胶囊「聚合」和状态条，点开面板看额度、用量、换号次数（界面跟随系统语言）
+
+`install.sh` 做的事：装 `local-workbuddy` + `local-aggregate` 两个插件；用仓库自带的 `vendor/yaml`
+把 `cordis.patch.yml` 里 WorkBuddy 的 `baseURL` 改成 7874（改动前备份 `.bak-before-aggregate`）。
+聚合网关本身内嵌在 `local-aggregate` 插件里，引擎启动即启动，不需要单独跑服务。
+
+## 手动安装（不用脚本）
 
 插件是普通的 npm 包目录，装进当前 profile 即可（本机引擎用的是 `web`）：
 
 ```sh
-git clone <this repo> ~/dsh-go-plugins
-dsh plugin --profile web add ~/dsh-go-plugins/packages/local-chat-vault
 dsh plugin --profile web add ~/dsh-go-plugins/packages/local-workbuddy
+dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 ```
 
-改完 `lib/` 里的代码要在 App 的「引擎」页重启一次引擎才会重新加载。
+再把 `cordis.patch.yml` 里 `providers.workbuddy.baseURL` 改成 `http://127.0.0.1:7874/v1`。
+改完在 App 的「引擎」页重启一次。
 
 ## local-chat-vault 快速上手
 
