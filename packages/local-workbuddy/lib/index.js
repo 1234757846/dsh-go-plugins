@@ -9,7 +9,7 @@ import path from 'node:path'
 import { apiKey, baseURL, checkin, checkModels, dshHome, overview, probe, testChat } from './gateway.js'
 import { launchApp } from './launch.js'
 import { defaultProvider, readApplied, sync } from './config.js'
-import { displayName, modelSubtitle } from './names.js'
+import { displayName, modelSubtitle, nameCatalog, orderedModels } from './names.js'
 import { panelView, stripText } from './view.js'
 
 export const name = 'local-workbuddy'
@@ -325,11 +325,30 @@ export function apply(ctx) {
     }
 
     const failed = new Map(state.unusable.map((entry) => [entry.model.id, entry.reason]))
-    const items = state.models.map((model) => {
+    const ordered = orderedModels(state.models)
+    const names = nameCatalog(ordered)
+    // The console's own usage table: credits actually billed per 1k tokens,
+    // keyed by the bare model name (「hy4flash-free」, not 「cn:hy4flash-free」).
+    // Max across accounts, so a free sample never hides a real charge.
+    const billed = new Map()
+    for (const account of state.accounts) {
+      const rows = Array.isArray(account?.model_costs) ? account.model_costs : []
+      for (const row of rows) {
+        const key = typeof row?.model === 'string' ? row.model : ''
+        const cost = Number(row?.cost_per_1k)
+        if (key === '' || !Number.isFinite(cost)) continue
+        const previous = billed.get(key)
+        billed.set(key, previous === undefined ? cost : Math.max(previous, cost))
+      }
+    }
+    const bills = (model) => billed.get(String(model.id ?? '').replace(/^(cn|global):/i, ''))
+    const items = ordered.map((model) => {
       const reason = failed.get(model.id)
       return {
-        title: displayName(model),
-        subtitle: reason !== undefined ? `不可用：${reason.slice(0, 24)}` : modelSubtitle(model),
+        title: names.get(model.id) ?? displayName(model),
+        subtitle: reason !== undefined
+          ? `不可用：${reason.slice(0, 24)}`
+          : modelSubtitle(model, { observed: bills(model) }),
         trailing: reason !== undefined ? '不可用' : state.appliedIds.has(model.id) ? '已接入' : '待接入',
       }
     })
