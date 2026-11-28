@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { API_KEY_ENV, baseURL, dshHome } from './gateway.js'
-import { displayName } from './names.js'
+import { nameCatalog, orderedModels } from './names.js'
 
 const require = createRequire(import.meta.url)
 let YAML
@@ -105,9 +105,11 @@ export function readApplied() {
 
 /** Model entries in the shape llm-pi-ai validates. */
 export function toConfigModels(models) {
-  return models.map((model) => {
+  const ordered = orderedModels(models)
+  const names = nameCatalog(ordered)
+  return ordered.map((model) => {
     const entry = { id: model.id }
-    const name = displayName(model)
+    const name = names.get(model.id) ?? ''
     if (name !== '' && name !== model.id) entry.name = name
     const window = Number.isInteger(model.contextWindow) && model.contextWindow > 0 ? model.contextWindow : 128000
     entry.contextWindow = window
