@@ -7,7 +7,7 @@
 // 密码只写本机 ~/.dsh/dsh-go/auto-login/credentials.json（权限 600），
 // 不经过对话、不经过插件视图、不进日志。
 import readline from 'node:readline'
-import { hostOf, setSecret } from '../lib/store.js'
+import { hostOf, normalizeUrl, setSecret } from '../lib/store.js'
 
 const ask = (question, hidden = false) =>
   new Promise((resolve) => {
@@ -27,8 +27,9 @@ const ask = (question, hidden = false) =>
 const main = async () => {
   let url = (process.argv[2] ?? '').trim()
   let username = (process.argv[3] ?? '').trim()
-  if (url === '') url = await ask('登录页网址（如 https://github.com/login）：')
+  if (url === '') url = await ask('登录页网址（如 https://github.com/login，可只填域名）：')
   if (username === '') username = await ask('账号（邮箱或用户名）：')
+  url = normalizeUrl(url)
   const host = hostOf(url)
   if (host === '') {
     console.error('网址不对，需要以 http:// 或 https:// 开头')

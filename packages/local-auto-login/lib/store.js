@@ -30,6 +30,22 @@ function writeJson(file, value, mode) {
   } catch {}
 }
 
+/** 没写协议时补 https://，只接受 http/https。 */
+export function normalizeUrl(input) {
+  let text = String(input ?? '').trim()
+  if (text === '') return ''
+  // 写了别的协议（ftp:// 之类）就拒绝，不要拼成奇怪的地址。
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:\/\//i.test(text)) return ''
+  if (!/^https?:\/\//i.test(text)) text = `https://${text}`
+  try {
+    const parsed = new URL(text)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+    return parsed.toString()
+  } catch {
+    return ''
+  }
+}
+
 export function hostOf(url) {
   try {
     return new URL(url).host

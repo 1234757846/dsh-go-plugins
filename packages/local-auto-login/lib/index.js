@@ -4,7 +4,7 @@
 // 600 权限的 credentials.json。登录用通用表单解析，适合 GitHub 这类服务端渲染
 // 的登录页；遇到 2FA / 验证码会明确提示，不会假装成功。
 import { fetchWithCookies, loginSite } from './login.js'
-import { getSecret, hostOf, loadSites, saveSites } from './store.js'
+import { getSecret, hostOf, loadSites, normalizeUrl, saveSites } from './store.js'
 
 export const name = 'local-auto-login'
 
@@ -115,7 +115,7 @@ export function apply(ctx) {
         },
         add: (_scope, event) => {
           const cn = zh({ locale: event?.locale })
-          const url = state.draftUrl.trim()
+          const url = normalizeUrl(state.draftUrl)
           const username = state.draftUser.trim()
           const host = hostOf(url)
           if (host === '' || username === '') {

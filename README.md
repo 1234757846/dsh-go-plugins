@@ -50,7 +50,7 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 
 1. 装插件并重启引擎：`dsh plugin --profile web add ~/dsh-go-plugins/packages/local-auto-login`
 2. 终端里录一次密码（不回显）：`node ~/dsh-go-plugins/packages/local-auto-login/bin/add.mjs`
-3. 「全部功能 → 自动登录」→ 填网址和账号 →「保存站点」→ 选中 →「登录」。
+3. 「全部功能 → 自动登录」→ 填网址和账号 →「保存站点」→ 选中 →「登录」。网址只填域名也行，会自动补 `https://`，并自动尝试 `/login`、`/signin` 等登录路径。
 
 适合 GitHub 这类服务端渲染的登录页；需要 JS 渲染、验证码或 2FA 的站点会明确提示，
 请在浏览器里手动完成。密码与 cookie 只存本机 `~/.dsh/dsh-go/auto-login/`（600）。
