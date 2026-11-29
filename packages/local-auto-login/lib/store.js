@@ -63,6 +63,20 @@ export function saveSites(list) {
   writeJson(SITES, list, 0o600)
 }
 
+/** 新增或更新一个站点。 */
+export function upsertSite({ host, url, username }) {
+  const list = loadSites()
+  const id = `${host}|${String(username ?? '').trim().toLowerCase()}`
+  const existing = list.find((site) => site.id === id)
+  if (existing === undefined) list.unshift({ id, host, url, username })
+  else {
+    existing.url = url
+    existing.username = username
+  }
+  saveSites(list)
+  return id
+}
+
 export function secretKey(host, username) {
   return `${host}|${String(username ?? '').trim().toLowerCase()}`
 }

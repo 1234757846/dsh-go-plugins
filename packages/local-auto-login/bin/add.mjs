@@ -7,7 +7,7 @@
 // 密码只写本机 ~/.dsh/dsh-go/auto-login/credentials.json（权限 600），
 // 不经过对话、不经过插件视图、不进日志。
 import readline from 'node:readline'
-import { hostOf, normalizeUrl, setSecret } from '../lib/store.js'
+import { hostOf, normalizeUrl, setSecret, upsertSite } from '../lib/store.js'
 
 const ask = (question, hidden = false) =>
   new Promise((resolve) => {
@@ -41,6 +41,7 @@ const main = async () => {
     process.exit(1)
   }
   setSecret(host, username, password)
+  upsertSite({ host, url, username })
   console.log(`已保存：${host} · ${username}`)
   console.log('回到 App →「全部功能 → 自动登录」，选中这个站点，点「登录」即可。')
 }

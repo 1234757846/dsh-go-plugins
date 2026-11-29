@@ -12,14 +12,16 @@ dsh plugin --profile web add ~/.dsh/dsh-go/plugins/local-auto-login
 
 ## 用法
 
-1. 终端里录一次密码（密码不回显，不经过对话）：
+1. 终端里添加站点（网址可只填域名，会自动补 `https://`；密码不回显，不经过对话）：
 
    ```sh
    node ~/.dsh/dsh-go/plugins/local-auto-login/bin/add.mjs
    ```
 
-2. App →「全部功能 → 自动登录」：填网址和账号 →「保存站点」→ 选中站点 →「登录」。
+2. App →「全部功能 → 自动登录」：点一下站点选中它 →「登录」。
 3. 「抓页面」可以带着已保存的 cookie 请求一次，确认登录态还在。
+
+面板不收集密码，也不依赖 App 的输入框组件；站点列表来自终端添加的结果。
 
 ## 能做什么、不能做什么
 
