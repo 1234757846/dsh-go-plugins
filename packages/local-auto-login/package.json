@@ -1,0 +1,50 @@
+{
+  "name": "local-auto-login",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "保存站点账号后一键自动填表登录：通用表单 + CSRF 隐藏字段，cookie 只留在本机；密码在终端输入一次，不进对话和视图。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "自动登录",
+      "en": "Auto login"
+    },
+    "icon": "user",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-login",
+          "label": {
+            "zh": "自动登录",
+            "en": "Auto login"
+          },
+          "icon": "user"
+        }
+      ],
+      "panels": [
+        {
+          "id": "login",
+          "title": {
+            "zh": "自动登录",
+            "en": "Auto login"
+          },
+          "icon": "user",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        }
+      ]
+    }
+  }
+}

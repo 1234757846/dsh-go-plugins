@@ -4,6 +4,7 @@
 
 | 插件 | 干什么 |
 |---|---|
+| [`local-auto-login`](packages/local-auto-login) | **自动登录**：保存站点账号后一键自动填表登录，通用表单 + CSRF 隐藏字段，cookie 只留在本机；密码在终端输入一次，不进对话和视图 |
 | [`local-dsh-kit`](packages/local-dsh-kit) | **DSH 工具箱（合并版）**：把 WorkBuddy 网关（单账号 + 多账号聚合）、对话备份与记忆、内置搜网页合成一个插件；插件内自带设备授权登录、模型可用性检测、签到、额度，搜索直连 Bing，不依赖控制台 App 和浏览器扩展 |
 | [`local-chat-vault`](packages/local-chat-vault) | **对话随身带**：把全部对话备份到手机存储，并同步到一个网盘（任意 WebDAV）账号；换手机时把对话、模型配置、API Key、账号登录态和插件本身一起带过去 |
 | [`local-workbuddy`](packages/local-workbuddy) | **WorkBuddy 网关**：把手机上 WorkBuddy 控制台的 OpenAI 兼容网关接进 DSH，状态条、原生面板、模型发现、一键同步模型清单、自动签到 |
@@ -44,6 +45,15 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 
 再把 `cordis.patch.yml` 里 `providers.workbuddy.baseURL` 改成 `http://127.0.0.1:7874/v1`。
 改完在 App 的「引擎」页重启一次。
+
+## local-auto-login 快速上手
+
+1. 装插件并重启引擎：`dsh plugin --profile web add ~/dsh-go-plugins/packages/local-auto-login`
+2. 终端里录一次密码（不回显）：`node ~/dsh-go-plugins/packages/local-auto-login/bin/add.mjs`
+3. 「全部功能 → 自动登录」→ 填网址和账号 →「保存站点」→ 选中 →「登录」。
+
+适合 GitHub 这类服务端渲染的登录页；需要 JS 渲染、验证码或 2FA 的站点会明确提示，
+请在浏览器里手动完成。密码与 cookie 只存本机 `~/.dsh/dsh-go/auto-login/`（600）。
 
 ## local-dsh-kit 快速上手（合并版，推荐）
 
