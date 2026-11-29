@@ -44,8 +44,8 @@ export function apply(ctx) {
               type: 'actions',
               items: [
                 { label: cn ? '登录' : 'Log in', action: 'login', icon: 'check', style: 'primary' },
+                { label: cn ? '打开浏览器' : 'Open browser', action: 'open', icon: 'browser' },
                 { label: cn ? '抓页面' : 'Fetch page', action: 'fetch', icon: 'globe' },
-                { label: cn ? '刷新' : 'Refresh', action: 'reload', icon: 'refresh' },
                 { label: cn ? '删除' : 'Remove', action: 'remove', icon: 'delete' },
               ],
             },
@@ -75,6 +75,12 @@ export function apply(ctx) {
           state.selected = id
           return { refresh: true }
         },
+        open: (_scope, event) => {
+          const cn = zh({ locale: event?.locale })
+          const site = selectedSite()
+          if (site === undefined) return { toast: cn ? '先点一个站点选中它' : 'Pick a site first' }
+          return { link: site.url, toast: cn ? '在浏览器里完成登录，回来点「抓页面」确认' : 'Finish in the browser, then tap Fetch page' }
+        },
         reload: () => {
           state.sites = loadSites()
           if (!state.sites.some((entry) => entry.id === state.selected)) state.selected = ''
@@ -93,7 +99,12 @@ export function apply(ctx) {
               }
               try {
                 const outcome = await loginSite({ url: site.url, username: site.username, password })
-                if (!outcome.ok) return { toast: outcome.message.slice(0, 40) }
+                if (!outcome.ok) {
+                  const needsBrowser = /验证|2FA|浏览器|captcha/i.test(outcome.message)
+                  return needsBrowser
+                    ? { link: site.url, toast: outcome.message.slice(0, 40) }
+                    : { toast: outcome.message.slice(0, 40) }
+                }
                 site.lastLoginAt = Date.now()
                 return { refresh: true, toast: outcome.message.slice(0, 40) }
               } catch (error) {
