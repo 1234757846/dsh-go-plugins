@@ -28,7 +28,7 @@ const CHECKIN_MAX_ATTEMPTS = 3
 const PROVIDER_ID = process.env.WORKBUDDY_PROVIDER || 'workbuddy'
 const AGG_API = process.env.WB_AGG_BASE || `http://${aggConfig().host}:${aggConfig().port}`
 const WB_GATE = WORKBUDDY_BASE_URL.replace(/\/v1$/, '')
-const wbState = { accounts: [], at: 0 }
+const wbState = { accounts: [], at: 0, authUrl: '' }
 
 const zh = (caps) => !String(caps?.locale ?? '').startsWith('en')
 const localDate = () => {
@@ -478,6 +478,7 @@ export function apply(ctx) {
       aggRouted: fmtInt(agg.routed),
       aggFailed: fmtInt(agg.failed),
       wbEndpoint: WORKBUDDY_BASE_URL,
+      wbAuthUrl: wbState.authUrl,
       wbItems: wbState.accounts.map((account) => ({
         title: account.nickname || String(account.uid ?? '').slice(0, 8),
         subtitle: typeof account.remain === 'number'
@@ -592,6 +593,14 @@ export function apply(ctx) {
             { label: cn ? '完成登录' : 'Finish login', action: 'wb-poll', icon: 'check' },
             { label: cn ? '签到' : 'Check in', action: 'wb-checkin', icon: 'calendar' },
             { label: cn ? '切到插件网关' : 'Use plugin gateway', action: 'wb-switch', icon: 'refresh' },
+          ],
+        },
+        { type: 'text', text: { $: 'data.wbAuthUrl' }, tone: 'muted' },
+        {
+          type: 'actions',
+          items: [
+            { label: cn ? '打开授权页' : 'Open auth page', action: 'wb-open-auth', icon: 'browser' },
+            { label: cn ? '复制授权链接' : 'Copy auth link', action: 'wb-copy-auth', icon: 'copy' },
           ],
         },
         { type: 'text', text: cn ? '内置搜索：127.0.0.1:7875（Bing 抓取 + 网页正文）' : 'Built-in search: 127.0.0.1:7875 (Bing + page text)', tone: 'muted' },
@@ -764,7 +773,8 @@ export function apply(ctx) {
             })
             const body = await response.json().catch(() => ({}))
             if (!body?.authUrl) return { toast: body?.error?.message ?? '登录接口没有返回授权地址' }
-            return { link: body.authUrl, toast: '在浏览器完成授权后，回来点「完成登录」' }
+            wbState.authUrl = body.authUrl
+            return { copy: body.authUrl, patch: { wbAuthUrl: body.authUrl }, toast: '授权链接已复制，点「打开授权页」' }
           },
         }),
         'wb-poll': () => ({
@@ -791,6 +801,14 @@ export function apply(ctx) {
             return { toast: `签到：成功 ${ok}，已签 ${already}`.slice(0, 40) }
           },
         }),
+        'wb-open-auth': () => {
+          if (wbState.authUrl === '') return { toast: '先点「登录 WorkBuddy」获取授权链接' }
+          return { link: wbState.authUrl, toast: '在浏览器完成授权后回来点「完成登录」' }
+        },
+        'wb-copy-auth': () => {
+          if (wbState.authUrl === '') return { toast: '先点「登录 WorkBuddy」获取授权链接' }
+          return { copy: wbState.authUrl, toast: '授权链接已复制' }
+        },
         'wb-copy': () => ({ copy: WORKBUDDY_BASE_URL, toast: '网关地址已复制' }),
         'wb-switch': () => ({
           pending: { label: '正在切换模型地址', timeoutMs: 20_000 },
