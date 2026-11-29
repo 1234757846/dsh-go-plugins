@@ -4,6 +4,7 @@
 
 | 插件 | 干什么 |
 |---|---|
+| [`local-dsh-kit`](packages/local-dsh-kit) | **DSH 工具箱（合并版）**：把 WorkBuddy 网关（单账号 + 多账号聚合）、对话备份与记忆、内置搜网页合成一个插件；插件内自带设备授权登录、模型可用性检测、签到、额度，搜索直连 Bing，不依赖控制台 App 和浏览器扩展 |
 | [`local-chat-vault`](packages/local-chat-vault) | **对话随身带**：把全部对话备份到手机存储，并同步到一个网盘（任意 WebDAV）账号；换手机时把对话、模型配置、API Key、账号登录态和插件本身一起带过去 |
 | [`local-workbuddy`](packages/local-workbuddy) | **WorkBuddy 网关**：把手机上 WorkBuddy 控制台的 OpenAI 兼容网关接进 DSH，状态条、原生面板、模型发现、一键同步模型清单、自动签到 |
 | [`wb-aggregate`](packages/wb-aggregate) | **聚合网关服务**：把 WorkBuddy 多账号聚合成单一 OpenAI 兼容接口，限流/额度不足/无权限自动无感换号，模型 id 不变 |
@@ -43,6 +44,19 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 
 再把 `cordis.patch.yml` 里 `providers.workbuddy.baseURL` 改成 `http://127.0.0.1:7874/v1`。
 改完在 App 的「引擎」页重启一次。
+
+## local-dsh-kit 快速上手（合并版，推荐）
+
+一个插件包含：WorkBuddy 网关（单账号 + 多账号聚合）、对话备份与记忆、内置搜网页。
+
+1. 安装并重启引擎：`dsh plugin --profile web add ~/dsh-go-plugins/packages/local-dsh-kit`
+2. 「全部功能 → 网关」→「登录 WorkBuddy」，在浏览器完成授权后回来点「完成登录」。
+3. 点「检测模型」逐个测可用性（不可用的会标出原因）；点「同步到 DSH」只写入可用的模型。
+4. 点「切到插件网关」，再重启一次引擎：聊天 / 模型 / 签到 / 额度都由插件直连上游，不再经过控制台 App。
+5. 「搜网页」胶囊只把搜索指令放进输入框，由插件内置搜索（`127.0.0.1:7875`，Bing + 网页正文）完成，不需要浏览器扩展。
+
+它合并了 `local-workbuddy`、`local-aggregate`、`local-browser-bridge` 的搜索部分和 `local-chat-vault`；
+旧插件仍保留在本仓库，可继续单独安装。
 
 ## local-chat-vault 快速上手
 

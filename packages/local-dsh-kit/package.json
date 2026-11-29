@@ -1,0 +1,111 @@
+{
+  "name": "local-dsh-kit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "DSH 工具箱：把 WorkBuddy 网关（单账号 + 多账号聚合）、对话备份与记忆、内置搜网页合成一个手机原生插件。不再逐个检测模型可用性，搜索交给内置 web 工具。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "DSH 工具箱",
+      "en": "DSH Kit"
+    },
+    "icon": "puzzle",
+    "wants": [
+      "message"
+    ],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "web-search",
+          "label": {
+            "zh": "搜网页",
+            "en": "Web search"
+          },
+          "icon": "search"
+        },
+        {
+          "id": "open-kit",
+          "label": {
+            "zh": "工具箱",
+            "en": "Toolkit"
+          },
+          "icon": "puzzle"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "gw",
+          "icon": "cloud",
+          "panel": "gateway"
+        }
+      ],
+      "panels": [
+        {
+          "id": "gateway",
+          "title": {
+            "zh": "网关",
+            "en": "Gateway"
+          },
+          "icon": "cloud",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        },
+        {
+          "id": "vault",
+          "title": {
+            "zh": "对话备份",
+            "en": "Chat backup"
+          },
+          "icon": "archive",
+          "placement": [
+            "features",
+            "session.tab"
+          ]
+        },
+        {
+          "id": "models",
+          "title": {
+            "zh": "模型账号",
+            "en": "Model accounts"
+          },
+          "icon": "model",
+          "placement": [
+            "features"
+          ]
+        }
+      ],
+      "message.actions": [
+        {
+          "id": "remember",
+          "label": {
+            "zh": "记住这条",
+            "en": "Remember"
+          },
+          "icon": "pin"
+        }
+      ],
+      "session.actions": [
+        {
+          "id": "save-one",
+          "label": {
+            "zh": "备份这条对话",
+            "en": "Back up chat"
+          },
+          "icon": "save"
+        }
+      ]
+    }
+  }
+}
