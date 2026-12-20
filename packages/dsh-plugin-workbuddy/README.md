@@ -263,6 +263,8 @@ DSH StreamChunk（block-start / text-delta / reasoning-delta / tool-call-delta /
 
 - **协议伪装**：所有请求都按 WorkBuddy 自家 CLI 的格式发送（`User-Agent: WorkBuddy/<app> <appName>/<app> CLI/<cli>`、`X-Product: SaaS`、`X-IDE-Type: WorkBuddy`、`X-IDE-Version`、`X-Agent-Purpose: conversation`、`X-Agent-Intent: craft`、`X-Agent-Type: main`、`X-Agent-Runtime: local-agent`、`X-Private-Data: true`、`X-Requested-With: XMLHttpRequest`、`X-Stainless-*` 等；企业账号附带 `X-Enterprise-Id` / `X-Tenant-Id`；API Key 账号附带 `X-API-Key`）。非此格式会被 WorkBuddy 以 10085 拒绝。
 - **请求体 gzip**：`/v2/chat/completions` 要求 `Content-Encoding: gzip`，对话请求体一律压缩发送。
+- **国际版活动标记**：WorkBuddy AI 的官方客户端会在每次发送的对话体中带 `extra_vars.growthEvent`（`chat_request_send`，id 等于该请求的 `X-Conversation-ID`）；插件按同样格式附加，国内版不带该字段。
+- **工具强制选择**：被改名的工具会同步改写 OpenAI 风格的 `tool_choice`（对象形式或字符串形式），避免强制调用时名称不匹配。
 - **会话/轮次 ID**：按账号作用域与盐值从首条用户消息、当前轮次内容确定性派生 `X-Conversation-ID`、`X-Conversation-Request-ID`；同一轮的各步（工具调用往返）共享一个轮次 ID，跨重启保持稳定，不同账号、不同会话互不相同。
 - **令牌刷新**：WorkBuddy 的 refresh token 是一次性的，重复使用会以 `12153 refresh token revoked` 使登录失效。刷新通过进程内单飞 + 文件锁串行化，并在锁内重读存储：若别的进程已轮换则直接采用新令牌，不会重复消费；确认被拒时把该账号标记为 `invalid`，之后提示重新登录。
 - **11128（渠道校验）**：先尝试改写提示词中的框架名称并加逗号停顿；仍被拒则把系统提示移入首条用户消息的 `<instructions>...</instructions>` 中，并把默认系统提示留给 WorkBuddy，同时按系统提示摘要记住该会话，后续请求直接采用该形态。

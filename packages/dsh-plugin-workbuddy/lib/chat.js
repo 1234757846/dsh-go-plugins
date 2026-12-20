@@ -38,7 +38,7 @@ export function isCustomModel(model) {
  * Build the full header set for one chat request (account, client identity,
  * chat-only headers and conversation ids).
  */
-export function buildChatHeaders(site, account, chat, { env = process.env, sessionId, salt = '', scope = '' } = {}) {
+export function buildChatHeaders(site, account, chat, { env = process.env, sessionId, salt = '', scope = '', conversation } = {}) {
   const versions = clientVersions(site, env)
   const headers = {
     Authorization: `Bearer ${account.accessToken}`,
@@ -81,8 +81,63 @@ export function buildChatHeaders(site, account, chat, { env = process.env, sessi
     headers['X-Enterprise-Id'] = ent
     headers['X-Tenant-Id'] = ent
   }
-  Object.assign(headers, conversationHeaders(chat, { sessionId, salt, scope: scope || scopeOf(account) }))
+  Object.assign(headers, conversation || conversationHeaders(chat, { sessionId, salt, scope: scope || scopeOf(account) }))
   return headers
+}
+
+/**
+ * WorkBuddy AI's own client sends a `growthEvent` activity mark inside the
+ * chat body's `extra_vars` on every user send. The China build does not send
+ * it. `conv` must be the same id the request uses as `X-Conversation-ID`.
+ * @returns {boolean} whether the body changed
+ */
+export function withGrowth(site, chat, conv) {
+  if (site?.id !== 'workbuddy-ai' || !conv || !chat || typeof chat !== 'object' || !Array.isArray(chat.messages)) return false
+  const vars = chat.extra_vars && typeof chat.extra_vars === 'object' && !Array.isArray(chat.extra_vars) ? chat.extra_vars : {}
+  let events = []
+  if (typeof vars.growthEvent === 'string' && vars.growthEvent.trim()) {
+    try {
+      const value = JSON.parse(vars.growthEvent)
+      events = Array.isArray(value) ? value : [value]
+    } catch {
+      events = []
+    }
+  }
+  // A resend (11128 system move, 11153 tool-turn fix) uses a new conversation
+  // id; replace this client's previous mark rather than accumulating stale ones.
+  events = events.filter((e) => e?.eventCode !== GROWTH_SEND)
+  const model = typeof chat.model === 'string' ? chat.model : ''
+  events.push({
+    eventCode: GROWTH_SEND,
+    id: conv,
+    extra: {
+      inputLength: inputLengthOf(chat.messages),
+      requestModelId: model,
+      requestModelName: site.staticModels?.find((m) => m.id === model)?.name ?? model,
+      mode: 'craft',
+      command: '',
+    },
+  })
+  chat.extra_vars = { ...vars, growthEvent: JSON.stringify(events), initiator: vars.initiator ?? 'user' }
+  return true
+}
+
+const GROWTH_SEND = 'chat_request_send'
+
+/** Length of the last user's own message text, as WorkBuddy's CLI counts it. */
+function inputLengthOf(messages) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]
+    if (m?.role !== 'user') continue
+    const content = m.content
+    if (Array.isArray(content) && content.some((p) => p?.type === 'tool_result' || p?.type === 'tool-result')) continue
+    if (typeof content === 'string') return content.length
+    if (Array.isArray(content)) {
+      return content.reduce((n, p) => n + ((p?.type ?? 'text') === 'text' && typeof p?.text === 'string' ? p.text.length : 0), 0)
+    }
+    return 0
+  }
+  return 0
 }
 
 /** Remember a system prompt WorkBuddy refused (so its next chats move it up front). */
@@ -118,9 +173,9 @@ export function applyRewrites(chat, { hideHarnessName = true, state = null } = {
   return { names: fit.names, systemDigest: digest }
 }
 
-async function postChat(site, account, chat, { env, fetchImpl, signal, timeoutMs, sessionId, salt }) {
+async function postChat(site, account, chat, { env, fetchImpl, signal, timeoutMs, sessionId, salt, conversation }) {
   const url = `${endpointOf(site, account)}/v2/chat/completions`
-  const headers = buildChatHeaders(site, account, chat, { env, sessionId, salt })
+  const headers = buildChatHeaders(site, account, chat, { env, sessionId, salt, conversation })
   const body = gzipSync(Buffer.from(JSON.stringify(chat), 'utf8'))
   const res = await fetchTimed(url, { method: 'POST', headers, body }, { timeoutMs, signal, fetchImpl })
   if (res.ok) return res
@@ -171,7 +226,11 @@ export async function openChatStream(params) {
 
   for (;;) {
     try {
-      const response = await postChat(site, account, working, { env, fetchImpl, signal, timeoutMs, sessionId, salt })
+      // Derive the conversation headers once per attempt, then let WorkBuddy
+      // AI's activity mark use exactly the same conversation id.
+      const conversation = conversationHeaders(working, { sessionId, salt, scope: scopeOf(account) })
+      withGrowth(site, working, conversation['X-Conversation-ID'] || '')
+      const response = await postChat(site, account, working, { env, fetchImpl, signal, timeoutMs, sessionId, salt, conversation })
       return { response, names, chat: working, account, site, salt }
     } catch (error) {
       if (signal?.aborted) throw signal.reason ?? error

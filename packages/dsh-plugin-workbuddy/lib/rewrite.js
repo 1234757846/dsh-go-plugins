@@ -426,6 +426,13 @@ export function fitTools(chat) {
       const safe = fn.name.replace(/[^A-Za-z0-9_-]/g, '_')
       if (safe !== fn.name) {
         names.set(safe, fn.name)
+        // A forced tool choice must name the renamed tool too, not the
+        // original one the caller used.
+        if (chat.tool_choice === fn.name) chat.tool_choice = safe
+        else if (isRecord(chat.tool_choice) && chat.tool_choice.type === 'function'
+          && isRecord(chat.tool_choice.function) && chat.tool_choice.function.name === fn.name) {
+          chat.tool_choice.function.name = safe
+        }
         fn.name = safe
         changed = true
       }

@@ -10,7 +10,7 @@ import {
 } from '../lib/auth.js'
 import { readAccount, readState, stateFileFor } from '../lib/store.js'
 import { createCatalog, parseConfigModels } from '../lib/catalog.js'
-import { openChatStream } from '../lib/chat.js'
+import { openChatStream, withGrowth } from '../lib/chat.js'
 import { translateWorkBuddyStream } from '../lib/stream.js'
 import { failureCodeOf } from '../lib/errors.js'
 import {
@@ -471,4 +471,89 @@ test('stream translation: an empty stream without a finish reason is STREAM_CLOS
     await mock.close()
     tmp.cleanup()
   }
+})
+
+
+test('withGrowth: WorkBuddy AI chats carry the growthEvent activity mark', () => {
+  const chat = {
+    model: 'gpt-5.5',
+    messages: [{ role: 'user', content: 'hello' }],
+  }
+  assert.equal(withGrowth(WORKBUDDY_AI, chat, 'conv-123'), true)
+  assert.equal(chat.extra_vars.initiator, 'user')
+  const events = JSON.parse(chat.extra_vars.growthEvent)
+  assert.deepEqual(events, [{
+    eventCode: 'chat_request_send',
+    id: 'conv-123',
+    extra: {
+      inputLength: 5,
+      requestModelId: 'gpt-5.5',
+      requestModelName: 'GPT-5.5',
+      mode: 'craft',
+      command: '',
+    },
+  }])
+  // A resend replaces the old mark instead of accumulating it.
+  chat.messages.push({ role: 'assistant', content: 'hi' }, { role: 'user', content: 'again' })
+  assert.equal(withGrowth(WORKBUDDY_AI, chat, 'conv-456'), true)
+  const again = JSON.parse(chat.extra_vars.growthEvent)
+  assert.equal(again.length, 1)
+  assert.equal(again[0].id, 'conv-456')
+  assert.equal(again[0].extra.inputLength, 5)
+  assert.equal(chat.extra_vars.initiator, 'user')
+
+  // The China build does not use extra_vars.
+  const cn = { model: 'glm-5.3', messages: [{ role: 'user', content: 'hi' }] }
+  assert.equal(withGrowth(WORKBUDDY, cn, 'conv-1'), false)
+  assert.equal(cn.extra_vars, undefined)
+})
+
+test('openChatStream on the international route sends extra_vars with the request conversation id', async () => {
+  const mock = await startMockWorkBuddy()
+  const tmp = tempAuth()
+  try {
+    await browserSignIn(WORKBUDDY_AI, { authFile: tmp.authFile, fetchImpl: mock.fetchImpl, env: {}, pollMs: 5, timeoutMs: 5000 })
+    const opened = await openChatStream({
+      site: WORKBUDDY_AI,
+      authFile: tmp.authFile,
+      stateFile: stateFileFor(tmp.authFile),
+      chat: { model: 'gpt-5.5', messages: [{ role: 'user', content: 'international hello' }], stream: true },
+      env: {},
+      fetchImpl: mock.fetchImpl,
+    })
+    assert.equal(opened.response.status, 200)
+    const sent = mock.state.chats.at(-1)
+    assert.ok(sent.headers['x-conversation-id'] || sent.headers['X-Conversation-ID'])
+    const conv = sent.headers['x-conversation-id'] || sent.headers['X-Conversation-ID']
+    const events = JSON.parse(sent.body.extra_vars.growthEvent)
+    assert.equal(events.length, 1)
+    assert.equal(events[0].id, conv)
+    assert.equal(events[0].extra.inputLength, 'international hello'.length)
+    assert.equal(sent.body.extra_vars.initiator, 'user')
+  } finally {
+    await mock.close()
+    tmp.cleanup()
+  }
+})
+
+
+test('fitTools rewrites tool_choice along with the tool name', () => {
+  const chat = {
+    model: 'glm-5.3',
+    messages: [{ role: 'user', content: 'x' }],
+    tool_choice: { type: 'function', function: { name: 'mcp.fs/read' } },
+    tools: [{ type: 'function', function: { name: 'mcp.fs/read', description: 'read', parameters: { type: 'object', properties: {} } } }],
+  }
+  const fit = fitTools(chat)
+  assert.equal(chat.tool_choice.function.name, 'mcp_fs_read')
+  assert.equal(chat.tools[0].function.name, 'mcp_fs_read')
+  assert.equal(fit.names.get('mcp_fs_read'), 'mcp.fs/read')
+
+  const stringChoice = {
+    messages: [],
+    tool_choice: 'mcp.fs/read',
+    tools: [{ type: 'function', function: { name: 'mcp.fs/read', description: 'read', parameters: {} } }],
+  }
+  fitTools(stringChoice)
+  assert.equal(stringChoice.tool_choice, 'mcp_fs_read')
 })
