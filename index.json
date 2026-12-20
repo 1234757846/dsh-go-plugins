@@ -78,7 +78,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/1234757846/dsh-go-plugins",
-            "commit": "677ded80c5a1b241ed8c5a8f1fe9fbe666b0a41a",
+            "commit": "bd5931d244ab84b9efbd93a2c2928660c4ccc2fc",
             "path": "packages/dsh-workbuddy-direct"
           },
           "engines": {
