@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Go Plugins",
+    "zh": "DSH Go 插件合集"
+  },
+  "description": {
+    "en": "Plugins for DSH Go / DeepSeek Harness by 1234757846.",
+    "zh": "1234757846 维护的 DSH Go / DeepSeek Harness 插件索引。"
+  },
+  "metadata": {
+    "categories": {
+      "providers": {
+        "title": {
+          "en": "Model providers",
+          "zh": "模型提供方"
+        }
+      },
+      "gateway": {
+        "title": {
+          "en": "Gateways",
+          "zh": "反代网关"
+        }
+      }
+    },
+    "labels": {
+      "workbuddy": {
+        "title": {
+          "en": "WorkBuddy",
+          "zh": "WorkBuddy"
+        }
+      },
+      "dshgo": {
+        "title": {
+          "en": "DSH Go native",
+          "zh": "DSH Go 原生"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-workbuddy",
+      "title": {
+        "en": "WorkBuddy Direct",
+        "zh": "WorkBuddy 直连"
+      },
+      "description": {
+        "en": "Reverse-proxy WorkBuddy (China) and WorkBuddy AI (international) inside DSH Go: native sign-in panels, profile model sync, and an OpenAI-compatible gateway.",
+        "zh": "把 WorkBuddy 国内版与国际版账号反向代理进 DSH Go：原生登录面板、模型同步到 profile，并自带 OpenAI 兼容反代网关。"
+      },
+      "author": "1234757846",
+      "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-plugin-workbuddy#readme",
+      "repository": {
+        "url": "https://github.com/1234757846/dsh-go-plugins",
+        "directory": "packages/dsh-plugin-workbuddy"
+      },
+      "metadata": {
+        "category": "providers",
+        "labels": [
+          "workbuddy",
+          "dshgo"
+        ],
+        "keywords": [
+          "workbuddy",
+          "workbuddy-ai",
+          "codebuddy",
+          "dsh-go",
+          "reverse proxy",
+          "gateway",
+          "provider"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797745642,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/1234757846/dsh-go-plugins",
+            "commit": "677ded80c5a1b241ed8c5a8f1fe9fbe666b0a41a",
+            "path": "packages/dsh-plugin-workbuddy"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.2 <0.4.0"
+          }
+        }
+      ]
+    }
+  ]
+}
