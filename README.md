@@ -102,12 +102,12 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 
 ## dsh-plugin-workbuddy 快速上手
 
-这个插件面向标准 DSH（`0.3.0-rc.x`，桌面 / 手机引擎都可用），与上面依赖 `ctx.dshGo` 原生面板的插件不同：装好后直接在 DSH 的模型选择器里出现 `workbuddy`（国内版）和 `workbuddy-ai`（国际版）两个提供方。
+这个插件是 **DSHGO 原生面板插件**（DSH 0.2.x 引擎，和本仓库其他插件一样用 `ctx.dshGo`）；主入口直接反代 WorkBuddy 官方 API，不依赖手机控制台 App。
 
-1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-plugin-workbuddy`
-2. 登录账号：`dsh-workbuddy login --site workbuddy`（国内版）或 `--site workbuddy-ai`（国际版）；也支持 `--api-key <key>`，两个站点可同时登录。
-3. 重启 DSH，选择提供方与模型（如 `glm-5.3`、`deepseek-v4.1-flash`、`gpt-5.5`）。模型目录、推理档位、工具调用和流式输出都由插件直连 WorkBuddy 官方 API。
-4. 可选反代：`dsh-workbuddy serve --port 8787 --api-key local-secret`，或在插件配置中开启 `gateway.enabled`，随后任何 OpenAI 风格客户端都能用 `http://127.0.0.1:8787/v1`。
+1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-plugin-workbuddy`，重启引擎。
+2. App 里打开「全部功能 → WorkBuddy 直连」或输入框上方的「WorkBuddy」胶囊，点「登录国内版」/「登录国际版」，用返回的链接在浏览器授权；也能在终端跑 `dsh-workbuddy login --site workbuddy|workbuddy-ai`。
+3. 点「同步模型」：把 `workbuddy`（国内版）和 `workbuddy-ai`（国际版）两个路由及模型写进 profile，再在「引擎」页重启一次。
+4. 插件自带 `127.0.0.1:7876/v1` 的 OpenAI 兼容反代；端口可用 `WORKBUDDY_DIRECT_PORT` 覆盖。标准 DSH 0.3 用户可挂载 `dsh-plugin-workbuddy/adapter` 导出，直接用 `LlmAdapter`。
 
 完整配置、环境变量、协议细节与测试方法见 [`packages/dsh-plugin-workbuddy/README.md`](packages/dsh-plugin-workbuddy/README.md)。
 

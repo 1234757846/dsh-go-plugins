@@ -1,11 +1,12 @@
 # dsh-plugin-workbuddy
 
-把 **WorkBuddy（国内版 / 腾讯 copilot.tencent.com）** 与 **WorkBuddy AI（国际版 / www.workbuddy.ai）** 的账号接入 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的插件包，并自带一个可选的本地 OpenAI 兼容反向代理网关。
+把 **WorkBuddy（国内版 / 腾讯 copilot.tencent.com）** 与 **WorkBuddy AI（国际版 / www.workbuddy.ai）** 的账号接入 **DSHGO（手机 App 里的 DSH 引擎，DSH 0.2.x）** 的插件包。
 
-- 在 DSH 里注册两个模型提供方路由：`workbuddy`（国内版）与 `workbuddy-ai`（国际版），模型目录、流式输出、深度思考（reasoning）、工具调用全部可用。
-- 内置登录工具 `dsh-workbuddy`：**浏览器授权登录**或 **API Key 登录**，两个站点可同时登录、互不影响。
+- **主入口就是 DSHGO 插件**：原生面板里登录国内版 / 国际版账号（浏览器授权或 API Key），一键把两个站点的模型写入 profile，并常驻一条状态条显示登录与网关状态。
+- 插件在引擎里启动本地 OpenAI 兼容反代网关（`127.0.0.1:7876/v1`），把请求直接转发到 WorkBuddy 官方 API；模型、推理档位、工具调用、流式输出都可用。
+- 同时保留标准 DSH 0.3 的适配器入口 `dsh-plugin-workbuddy/adapter`（若你在桌面 DSH 里使用）。
 - 自动处理 WorkBuddy 的令牌刷新（单次使用 refresh token，跨进程加锁）、渠道校验（11128）、对话结尾校验（11153）、401 重试、内容过滤（`content_filter`）等协议细节。
-- 可选开启本地反代网关：`GET /v1/models`、`POST /v1/chat/completions`（SSE 流式 / 非流式、工具调用、`reasoning_content`、用量统计），任何 OpenAI 风格客户端都能通过它使用 WorkBuddy 账号。
+- 命令行工具 `dsh-workbuddy` 也可单独使用：`login`、`status`、`models`、`logout`、`serve`。
 
 > 本项目是社区第三方插件，与腾讯 / WorkBuddy 官方无关。请使用你自己合法拥有的账号凭据，并遵守 WorkBuddy 的服务条款。
 
@@ -16,9 +17,10 @@
 | 组件 | 版本 |
 | --- | --- |
 | Node.js | `>= 22.19.0`（需要内置 `fetch`、`AbortSignal.any`） |
-| DeepSeek Harness（`@deepseek-ai/dsh`） | `>= 0.3.0-rc.1 < 0.4.0`（已在 `0.3.0-rc.4` 上验证） |
+| DSHGO 引擎 | DSH `>= 0.2.1-rc.2 < 0.3.0-0`；主入口 `lib/dshgo.js` 不依赖 DSH 0.3 的 `dsh-llm` 服务 |
+| 标准 DSH（可选） | `>= 0.3.0-rc.1 < 0.4.0`，使用 `dsh-plugin-workbuddy/adapter` 导出 |
 
-插件只依赖 DSH 运行时已经自带的 `@deepseek-ai/dsh-llm` 与 `@deepseek-ai/schemastery`（声明为可选 peerDependencies），无需额外安装三方依赖。
+DSHGO 面板使用 `ctx.dshGo` 的 panel / strip / action 接口；profile 配置写入沿用本仓库其他插件的 `vendor/yaml`，不联网、不上传密钥。
 
 ---
 
@@ -57,6 +59,23 @@ dsh web            # 或 dsh --profile web
 ```
 
 卸载：`dsh plugin --profile web remove dsh-plugin-workbuddy`。
+
+---
+
+## DSHGO 使用（面板）
+
+装好后重启引擎，在 App 里：
+
+1. 输入框上方胶囊「WorkBuddy」或「全部功能 → WorkBuddy 直连」打开面板。
+2. 点「登录国内版」或「登录国际版」：面板会显示授权链接，点动作返回的链接在浏览器里完成登录；回来点「刷新状态」即可。也可以在 App 终端里跑 `dsh-workbuddy login --site workbuddy|workbuddy-ai`。
+3. 点「同步模型」：把两个站点当前可见的模型写入 profile 的 `llm-pi-ai` 配置：
+   - `workbuddy` → `http://127.0.0.1:7876/v1`，模型 ID 为裸名（如 `glm-5.3`）
+   - `workbuddy-ai` → 同一网关，模型 ID 带 `workbuddy-ai/` 前缀（如 `workbuddy-ai/gpt-5.5`）
+4. 在 App 的「引擎」页重启引擎，新模型才会出现在模型选择里。
+
+状态条显示 `WorkBuddy 直连 · CN✓ AI✓`（登录站点打勾），网关未启动时显示告警。
+
+网关端口可用环境变量 `WORKBUDDY_DIRECT_PORT` 覆盖（默认 `7876`）；网关 Key 读取 `WORKBUDDY_GATEWAY_KEY` → `WORKBUDDY_API_KEY` → `$DSH_HOME/.credentials.yaml` 的 `refs.WORKBUDDY_API_KEY`，未设置时只接受本机回环连接。
 
 ---
 
@@ -124,7 +143,9 @@ dsh-workbuddy --help
 
 ---
 
-## 在 DSH 中使用
+## 在标准 DSH 0.3 中使用（可选）
+
+> DSHGO 用户请直接看上面的「DSHGO 使用（面板）」。本节只适用于把 `dsh-plugin-workbuddy/adapter` 作为 LLM 适配器挂进标准 DSH 0.3 的场景。
 
 插件挂载后，`ctx.llm` 中会出现两个提供方路由：
 
