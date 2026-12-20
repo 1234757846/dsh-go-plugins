@@ -105,6 +105,9 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 这个插件是 **DSHGO 原生面板插件**（DSH 0.2.x 引擎，和本仓库其他插件一样用 `ctx.dshGo`）；主入口直接反代 WorkBuddy 官方 API，不依赖手机控制台 App。
 
 1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-plugin-workbuddy`，重启引擎。
+   - 也可以走 DSH 插件市场的「发现」：插件页 →「实验性插件」打开「自定义插件索引」→ 发现 → 添加索引源
+     `https://cdn.jsdelivr.net/gh/1234757846/dsh-go-plugins@main/index.json`（或 `https://github.com/1234757846/dsh-go-plugins`），
+     搜「WorkBuddy 直连」即可安装。
 2. App 里打开「全部功能 → WorkBuddy 直连」或输入框上方的「WorkBuddy」胶囊，点「登录国内版」/「登录国际版」，用返回的链接在浏览器授权；也能在终端跑 `dsh-workbuddy login --site workbuddy|workbuddy-ai`。
 3. 点「同步模型」：把 `workbuddy`（国内版）和 `workbuddy-ai`（国际版）两个路由及模型写进 profile，再在「引擎」页重启一次。
 4. 插件自带 `127.0.0.1:7876/v1` 的 OpenAI 兼容反代；端口可用 `WORKBUDDY_DIRECT_PORT` 覆盖。标准 DSH 0.3 用户可挂载 `dsh-plugin-workbuddy/adapter` 导出，直接用 `LlmAdapter`。
