@@ -112,5 +112,15 @@
         }
       ]
     }
+  },
+  "author": "1234757846",
+  "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-plugin-workbuddy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1234757846/dsh-go-plugins.git",
+    "directory": "packages/dsh-plugin-workbuddy"
+  },
+  "bugs": {
+    "url": "https://github.com/1234757846/dsh-go-plugins/issues"
   }
 }
