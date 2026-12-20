@@ -91,6 +91,7 @@ export class StreamTranslator {
     this.usage = null
     this.extra = undefined
     this.finishReason = null
+    this.sawBlock = false
     this.error = null
     this.filterOpen = true
     this.filterHeld = ''
@@ -98,6 +99,7 @@ export class StreamTranslator {
   }
 
   #openBlock(type, extra = {}) {
+    this.sawBlock = true
     const block = { index: this.nextIndex++, type, open: true, ...extra }
     this.open.push(block)
     return block
@@ -264,6 +266,21 @@ export class StreamTranslator {
           failure: {
             code: 'CONTENT_REFUSED',
             message: 'WorkBuddy 的安全过滤拦截了这条回复（finish_reason=content_filter），没有产生可用内容。',
+          },
+        },
+      })
+      return out
+    }
+    // A stream that ends before any block or finish reason arrived is a
+    // transport/protocol failure, not a successful empty answer.
+    if (!this.finishReason && !this.sawBlock) {
+      out.push({
+        type: 'finish',
+        reason: {
+          kind: 'error',
+          failure: {
+            code: 'STREAM_CLOSED',
+            message: 'WorkBuddy 的流式响应在任何内容或结束标记之前就中断了。',
           },
         },
       })

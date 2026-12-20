@@ -138,7 +138,9 @@ export class WorkBuddyAdapter extends LlmAdapter {
     if (Number.isInteger(entry.maxOutputTokens) && entry.maxOutputTokens > 0) {
       info.defaultMaxTokens = entry.maxOutputTokens
     }
-    const efforts = Array.isArray(entry.efforts) ? entry.efforts.filter((e) => typeof e === 'string' && e) : []
+    const efforts = Array.isArray(entry.efforts)
+      ? [...new Set(entry.efforts.filter((e) => typeof e === 'string' && e))]
+      : []
     if (efforts.length > 0) {
       info.reasoning = {
         efforts: efforts.map((e) => ({ id: e, name: effortName(e) })),

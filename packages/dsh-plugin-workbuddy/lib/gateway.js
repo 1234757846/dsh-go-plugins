@@ -128,6 +128,9 @@ function describeError(error) {
     TRANSPORT: 502,
     SERVER: 502,
     ABORTED: 499,
+    CONTENT_REFUSED: 400,
+    EMPTY_RESPONSE: 502,
+    STREAM_CLOSED: 502,
   }
   const status = statusByCode[code] ?? (error instanceof WorkBuddyError && error.status >= 400 && error.status < 500 ? error.status : 502)
   const type = status === 401 ? 'authentication_error'
@@ -541,6 +544,10 @@ export function createGateway(options) {
         server.once('error', onError)
         server.listen(port, host, () => {
           server.off('error', onError)
+          // A later listener error must not crash the whole DSH process.
+          server.on('error', (error) => {
+            console.error(`[workbuddy] 网关监听错误：${error?.message || error}`)
+          })
           const address = server.address()
           const actualPort = typeof address === 'object' && address ? address.port : port
           const shown = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host

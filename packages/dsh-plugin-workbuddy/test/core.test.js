@@ -445,3 +445,30 @@ test('chat request headers carry client identity, auth, gzip and conversation id
     tmp.cleanup()
   }
 })
+
+test('stream translation: an empty stream without a finish reason is STREAM_CLOSED', async () => {
+  const mock = await startMockWorkBuddy({
+    chat: ({ res }) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+      res.end()
+    },
+  })
+  const tmp = tempAuth()
+  try {
+    const account = await browserSignIn(WORKBUDDY, { authFile: tmp.authFile, fetchImpl: mock.fetchImpl, env: {}, pollMs: 5, timeoutMs: 5000 })
+    const res = await mock.fetchImpl('https://copilot.tencent.com/v2/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${account.accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'glm-5.3', messages: [{ role: 'user', content: 'hi' }], stream: true }),
+    })
+    const chunks = []
+    for await (const chunk of translateWorkBuddyStream(res)) chunks.push(chunk)
+    assert.equal(chunks.length, 1)
+    assert.equal(chunks[0].type, 'finish')
+    assert.equal(chunks[0].reason.kind, 'error')
+    assert.equal(chunks[0].reason.failure.code, 'STREAM_CLOSED')
+  } finally {
+    await mock.close()
+    tmp.cleanup()
+  }
+})
