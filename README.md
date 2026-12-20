@@ -12,7 +12,7 @@
 | [`local-aggregate`](packages/local-aggregate) | **聚合网关插件**：在 DSH 里看聚合网关的额度与用量，界面跟随系统语言 |
 | [`local-browser-bridge`](packages/local-browser-bridge) | **浏览器桥接**：把 `browser` 工具内置进引擎，助手直接驱动手机浏览器搜索、读页面、点按填写；一次性配对码换本机令牌，敏感命令走原生审批 |
 | [`local-dsgo-better`](packages/local-dsgo-better) | **DSGO BETTER · 虚拟机中心**：体检本机能不能跑虚拟机，管 Linux / Windows / OpenHarmony 模板，按真实探测结果给可执行的路线 |
-| [`dsh-plugin-workbuddy`](packages/dsh-plugin-workbuddy) | **WorkBuddy 双服适配器**：把国内版与国际版账号直接注册为 DSH 的 `workbuddy` / `workbuddy-ai` 模型提供方，支持浏览器/API Key 登录、实时模型目录、深度思考、工具调用，并自带 OpenAI 兼容反代网关 |
+| [`dsh-workbuddy-direct`](packages/dsh-workbuddy-direct) | **WorkBuddy 双服适配器**：把国内版与国际版账号直接注册为 DSH 的 `workbuddy` / `workbuddy-ai` 模型提供方，支持浏览器/API Key 登录、实时模型目录、深度思考、工具调用，并自带 OpenAI 兼容反代网关 |
 
 这些插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
 
@@ -100,19 +100,19 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 「全部功能 → DSGO BETTER · 虚拟机」→「重新体检」，先看这台手机能不能跑虚拟机，再按「这条路怎么走」挑路线。
 需要 `python3`。细节见 [`packages/local-dsgo-better/README.md`](packages/local-dsgo-better/README.md)。
 
-## dsh-plugin-workbuddy 快速上手
+## dsh-workbuddy-direct 快速上手
 
 这个插件是 **DSHGO 原生面板插件**（DSH 0.2.x 引擎，和本仓库其他插件一样用 `ctx.dshGo`）；主入口直接反代 WorkBuddy 官方 API，不依赖手机控制台 App。
 
-1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-plugin-workbuddy`，重启引擎。
+1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-workbuddy-direct`，重启引擎。
    - 也可以走 DSH 插件市场的「发现」：插件页 →「实验性插件」打开「自定义插件索引」→ 发现 → 添加索引源
      `https://cdn.jsdelivr.net/gh/1234757846/dsh-go-plugins@main/index.json`（或 `https://github.com/1234757846/dsh-go-plugins`），
      搜「WorkBuddy 直连」即可安装。
 2. App 里打开「全部功能 → WorkBuddy 直连」或输入框上方的「WorkBuddy」胶囊，点「登录国内版」/「登录国际版」，用返回的链接在浏览器授权；也能在终端跑 `dsh-workbuddy login --site workbuddy|workbuddy-ai`。
 3. 点「同步模型」：把 `workbuddy`（国内版）和 `workbuddy-ai`（国际版）两个路由及模型写进 profile，再在「引擎」页重启一次。
-4. 插件自带 `127.0.0.1:7876/v1` 的 OpenAI 兼容反代；端口可用 `WORKBUDDY_DIRECT_PORT` 覆盖。标准 DSH 0.3 用户可挂载 `dsh-plugin-workbuddy/adapter` 导出，直接用 `LlmAdapter`。
+4. 插件自带 `127.0.0.1:7876/v1` 的 OpenAI 兼容反代；端口可用 `WORKBUDDY_DIRECT_PORT` 覆盖。标准 DSH 0.3 用户可挂载 `dsh-workbuddy-direct/adapter` 导出，直接用 `LlmAdapter`。
 
-完整配置、环境变量、协议细节与测试方法见 [`packages/dsh-plugin-workbuddy/README.md`](packages/dsh-plugin-workbuddy/README.md)。
+完整配置、环境变量、协议细节与测试方法见 [`packages/dsh-workbuddy-direct/README.md`](packages/dsh-workbuddy-direct/README.md)。
 
 ## 在鸿蒙 / 卓易通上
 

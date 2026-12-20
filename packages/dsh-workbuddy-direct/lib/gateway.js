@@ -485,7 +485,7 @@ export function createGateway(options) {
       }
       if (pathname === '/' && req.method === 'GET') {
         sendJson(res, 200, {
-          name: 'dsh-plugin-workbuddy',
+          name: 'dsh-workbuddy-direct',
           openaiBaseURL: '/v1',
           endpoints: ['/v1/models', '/v1/chat/completions'],
           providers: PROVIDERS,

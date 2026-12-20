@@ -1,10 +1,10 @@
-# dsh-plugin-workbuddy
+# dsh-workbuddy-direct
 
 把 **WorkBuddy（国内版 / 腾讯 copilot.tencent.com）** 与 **WorkBuddy AI（国际版 / www.workbuddy.ai）** 的账号接入 **DSHGO（手机 App 里的 DSH 引擎，DSH 0.2.x）** 的插件包。
 
 - **主入口就是 DSHGO 插件**：原生面板里登录国内版 / 国际版账号（浏览器授权或 API Key），一键把两个站点的模型写入 profile，并常驻一条状态条显示登录与网关状态。
 - 插件在引擎里启动本地 OpenAI 兼容反代网关（`127.0.0.1:7876/v1`），把请求直接转发到 WorkBuddy 官方 API；模型、推理档位、工具调用、流式输出都可用。
-- 同时保留标准 DSH 0.3 的适配器入口 `dsh-plugin-workbuddy/adapter`（若你在桌面 DSH 里使用）。
+- 同时保留标准 DSH 0.3 的适配器入口 `dsh-workbuddy-direct/adapter`（若你在桌面 DSH 里使用）。
 - 自动处理 WorkBuddy 的令牌刷新（单次使用 refresh token，跨进程加锁）、渠道校验（11128）、对话结尾校验（11153）、401 重试、内容过滤（`content_filter`）等协议细节。
 - 命令行工具 `dsh-workbuddy` 也可单独使用：`login`、`status`、`models`、`logout`、`serve`。
 
@@ -18,7 +18,7 @@
 | --- | --- |
 | Node.js | `>= 22.19.0`（需要内置 `fetch`、`AbortSignal.any`） |
 | DSHGO 引擎 | DSH `>= 0.2.1-rc.2 < 0.3.0-0`；主入口 `lib/dshgo.js` 不依赖 DSH 0.3 的 `dsh-llm` 服务 |
-| 标准 DSH（可选） | `>= 0.3.0-rc.1 < 0.4.0`，使用 `dsh-plugin-workbuddy/adapter` 导出 |
+| 标准 DSH（可选） | `>= 0.3.0-rc.1 < 0.4.0`，使用 `dsh-workbuddy-direct/adapter` 导出 |
 
 DSHGO 面板使用 `ctx.dshGo` 的 panel / strip / action 接口；profile 配置写入沿用本仓库其他插件的 `vendor/yaml`，不联网、不上传密钥。
 
@@ -28,16 +28,16 @@ DSHGO 面板使用 `ctx.dshGo` 的 panel / strip / action 接口；profile 配�
 
 ### 方式一：从 tarball 安装（推荐）
 
-先用 `npm pack` 生成 `dsh-plugin-workbuddy-0.1.0.tgz`，然后：
+先用 `npm pack` 生成 `dsh-workbuddy-direct-0.1.0.tgz`，然后：
 
 ```sh
-dsh plugin --profile web add ./dsh-plugin-workbuddy-0.1.0.tgz
+dsh plugin --profile web add ./dsh-workbuddy-direct-0.1.0.tgz
 ```
 
 ### 方式二：从源码目录链接安装
 
 ```sh
-dsh plugin --profile web add ./dsh-plugin-workbuddy
+dsh plugin --profile web add ./dsh-workbuddy-direct
 ```
 
 （链接安装时 pnpm 会提示未解析的 peerDependencies，这是预期警告：运行时这些包由 DSH 自身提供。）
@@ -47,9 +47,9 @@ dsh plugin --profile web add ./dsh-plugin-workbuddy
 ```sh
 dsh --profile web --dump-config | tail -20
 # 末尾应出现：
-# # == dsh-plugin-workbuddy
+# # == dsh-workbuddy-direct
 # - id: workbuddy
-#   name: dsh-plugin-workbuddy
+#   name: dsh-workbuddy-direct
 ```
 
 然后照常启动：
@@ -58,7 +58,7 @@ dsh --profile web --dump-config | tail -20
 dsh web            # 或 dsh --profile web
 ```
 
-卸载：`dsh plugin --profile web remove dsh-plugin-workbuddy`。
+卸载：`dsh plugin --profile web remove dsh-workbuddy-direct`。
 
 ---
 
@@ -145,7 +145,7 @@ dsh-workbuddy --help
 
 ## 在标准 DSH 0.3 中使用（可选）
 
-> DSHGO 用户请直接看上面的「DSHGO 使用（面板）」。本节只适用于把 `dsh-plugin-workbuddy/adapter` 作为 LLM 适配器挂进标准 DSH 0.3 的场景。
+> DSHGO 用户请直接看上面的「DSHGO 使用（面板）」。本节只适用于把 `dsh-workbuddy-direct/adapter` 作为 LLM 适配器挂进标准 DSH 0.3 的场景。
 
 插件挂载后，`ctx.llm` 中会出现两个提供方路由：
 
@@ -167,7 +167,7 @@ dsh-workbuddy --help
 
 ```yaml
 - id: workbuddy
-  name: dsh-plugin-workbuddy
+  name: dsh-workbuddy-direct
   config:
     authFile: ~/.dsh/workbuddy/auth.json
     hideHarnessName: true
@@ -310,17 +310,17 @@ DSH StreamChunk（block-start / text-delta / reasoning-delta / tool-call-delta /
 ## 开发与测试
 
 ```sh
-cd dsh-plugin-workbuddy
+cd dsh-workbuddy-direct
 npm install          # 安装测试用的 @deepseek-ai/dsh-llm 与 @deepseek-ai/schemastery（devDependencies）
 npm test             # node --test，全部使用本地 mock WorkBuddy 服务，无需真实账号与网络
 npm run check        # 语法检查
-npm pack             # 生成 dsh-plugin-workbuddy-0.1.0.tgz
+npm pack             # 生成 dsh-workbuddy-direct-0.1.0.tgz
 ```
 
 目录结构：
 
 ```
-dsh-plugin-workbuddy/
+dsh-workbuddy-direct/
 ├── package.json           # dsh.bundle 声明、bin、exports、devDependencies
 ├── cordis.patch.yml       # 组合包配置层：插入 id 为 workbuddy 的插件行
 ├── locale/{en,zh}.json    # 插件标题与描述

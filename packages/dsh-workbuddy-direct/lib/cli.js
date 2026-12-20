@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dsh-workbuddy — command-line companion for dsh-plugin-workbuddy.
+// dsh-workbuddy — command-line companion for dsh-workbuddy-direct.
 //
 //   dsh-workbuddy login   [--site workbuddy|workbuddy-ai|all] [--api-key [key]] [--no-open]
 //   dsh-workbuddy status  [--site ...] [--json]

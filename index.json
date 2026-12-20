@@ -40,7 +40,7 @@
   },
   "plugins": [
     {
-      "name": "dsh-plugin-workbuddy",
+      "name": "dsh-workbuddy-direct",
       "title": {
         "en": "WorkBuddy Direct",
         "zh": "WorkBuddy 直连"
@@ -50,10 +50,10 @@
         "zh": "把 WorkBuddy 国内版与国际版账号反向代理进 DSH Go：原生登录面板、模型同步到 profile，并自带 OpenAI 兼容反代网关。"
       },
       "author": "1234757846",
-      "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-plugin-workbuddy#readme",
+      "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-workbuddy-direct#readme",
       "repository": {
         "url": "https://github.com/1234757846/dsh-go-plugins",
-        "directory": "packages/dsh-plugin-workbuddy"
+        "directory": "packages/dsh-workbuddy-direct"
       },
       "metadata": {
         "category": "providers",
@@ -79,7 +79,7 @@
             "type": "git",
             "url": "https://github.com/1234757846/dsh-go-plugins",
             "commit": "677ded80c5a1b241ed8c5a8f1fe9fbe666b0a41a",
-            "path": "packages/dsh-plugin-workbuddy"
+            "path": "packages/dsh-workbuddy-direct"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2 <0.4.0"

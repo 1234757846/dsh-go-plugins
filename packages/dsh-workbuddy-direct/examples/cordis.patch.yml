@@ -6,7 +6,7 @@
 # Use: dsh web --patch ./examples/cordis.patch.yml
 - insert:
     - id: workbuddy-adapter
-      name: dsh-plugin-workbuddy/adapter
+      name: dsh-workbuddy-direct/adapter
       config:
         hideHarnessName: true
         requestTimeoutMs: 1200000

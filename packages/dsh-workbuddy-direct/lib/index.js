@@ -1,4 +1,4 @@
-// dsh-plugin-workbuddy — DeepSeek Harness LLM adapter plugin.
+// dsh-workbuddy-direct — DeepSeek Harness LLM adapter plugin.
 //
 // Registers two provider routes against `ctx.llm`:
 //   * `workbuddy`    — the China build  (https://copilot.tencent.com)

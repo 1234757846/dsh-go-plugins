@@ -1,5 +1,5 @@
 {
-  "name": "dsh-plugin-workbuddy",
+  "name": "dsh-workbuddy-direct",
   "version": "0.1.0",
   "description": "DSHGO plugin: reverse-proxy WorkBuddy (China build) and WorkBuddy AI (international build) with native sign-in panels and an OpenAI-compatible gateway.",
   "type": "module",
@@ -114,11 +114,11 @@
     }
   },
   "author": "1234757846",
-  "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-plugin-workbuddy#readme",
+  "homepage": "https://github.com/1234757846/dsh-go-plugins/tree/main/packages/dsh-workbuddy-direct#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/1234757846/dsh-go-plugins.git",
-    "directory": "packages/dsh-plugin-workbuddy"
+    "directory": "packages/dsh-workbuddy-direct"
   },
   "bugs": {
     "url": "https://github.com/1234757846/dsh-go-plugins/issues"

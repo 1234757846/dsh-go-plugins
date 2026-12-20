@@ -1,4 +1,4 @@
-// Auth store, state file and cross-process lock for dsh-plugin-workbuddy.
+// Auth store, state file and cross-process lock for dsh-workbuddy-direct.
 //
 //   $DSH_HOME/workbuddy/auth.json   sign-ins, one account per site (0600)
 //   $DSH_HOME/workbuddy/state.json  salts and remembered refusals (0600)

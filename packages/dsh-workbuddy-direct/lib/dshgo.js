@@ -1,4 +1,4 @@
-// DSHGO host plugin for dsh-plugin-workbuddy.
+// DSHGO host plugin for dsh-workbuddy-direct.
 //
 // Unlike the standard DSH 0.3 adapter (`lib/index.js`), DSHGO runs DSH 0.2.x
 // and draws its UI natively. This entry:
@@ -23,7 +23,7 @@ import { readApplied, locateProfile, sync } from './dshgo-config.js'
 const require = createRequire(import.meta.url)
 const YAML = require('../vendor/yaml/index.js')
 
-export const name = 'dsh-plugin-workbuddy'
+export const name = 'dsh-workbuddy-direct'
 
 const zh = (caps) => !String(caps?.locale ?? '').startsWith('en')
 const DEFAULT_PORT = 7876

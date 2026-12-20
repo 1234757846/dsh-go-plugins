@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-workbuddy — WorkBuddy (China build) and WorkBuddy AI
+ * dsh-workbuddy-direct — WorkBuddy (China build) and WorkBuddy AI
  * (international build) as DeepSeek Harness model providers.
  */
 
