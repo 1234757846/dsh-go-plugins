@@ -93,7 +93,13 @@ test('DSHGO plugin: manifest entry registers panel, strip and gateway', async ()
     const actions = view.children.flatMap((c) => c.items ?? []).map((a) => a.action)
     assert.ok(actions.includes('login-cn'))
     assert.ok(actions.includes('login-ai'))
+    assert.ok(actions.includes('open-cn'))
+    assert.ok(actions.includes('open-ai'))
     assert.ok(actions.includes('sync'))
+
+    // No link before a sign-in has been started.
+    assert.match(panel.actions['open-cn']().toast, /Sign in CN|登录国内版/)
+    assert.match(panel.actions['open-ai']().toast, /Sign in AI|登录国际版/)
 
     // The gateway starts asynchronously through ctx.effect.
     const started = await Promise.race([

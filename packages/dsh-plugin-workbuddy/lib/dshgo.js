@@ -16,7 +16,7 @@ import { createRequire } from 'node:module'
 import { createGateway } from './gateway.js'
 import { createCatalog } from './catalog.js'
 import { PROVIDERS, SITES, siteOf } from './sites.js'
-import { browserSignIn, saveAccount, apiKeyAccount } from './auth.js'
+import { browserSignIn } from './auth.js'
 import { defaultPaths, readAccount, stateFileFor } from './store.js'
 import { readApplied, locateProfile, sync } from './dshgo-config.js'
 
@@ -171,21 +171,6 @@ export function apply(ctx) {
     return url
   }
 
-  function saveKey(site, event) {
-    const raw = event?.value?.value ?? event?.value ?? ''
-    const key = String(raw).trim()
-    if (!key) return { toast: zh({ locale: event?.locale }) ? '请先填 API Key' : 'Enter an API key first' }
-    const account = apiKeyAccount(site, key)
-    saveAccount(authFile, site.id, account).then(() => {
-      state.notice = `${site.displayName}：API Key 已保存`
-      void refresh()
-    }).catch((error) => {
-      state.notice = `${site.displayName}：${error?.message || error}`
-      push()
-    })
-    return { refresh: true, toast: zh({ locale: event?.locale }) ? 'API Key 已保存' : 'API key saved' }
-  }
-
   ctx.effect(() => {
     const started = gateway.listen({ host: '127.0.0.1', port })
       .then((info) => {
@@ -202,7 +187,7 @@ export function apply(ctx) {
     return () => {
       gateway.close().catch(() => {})
     }
-  }, 'workbuddy: reverse proxy gateway')
+  })
 
   ctx.inject(['dshGo'], (ctx) => {
     const dshGo = ctx.dshGo
@@ -244,11 +229,19 @@ export function apply(ctx) {
               items: [
                 { label: cn ? '登录国内版' : 'Sign in CN', action: 'login-cn', icon: 'cloud', style: 'primary' },
                 { label: cn ? '登录国际版' : 'Sign in AI', action: 'login-ai', icon: 'globe', style: 'primary' },
+                { label: cn ? '打开国内版链接' : 'Open CN link', action: 'open-cn', icon: 'browser' },
+                { label: cn ? '打开国际版链接' : 'Open AI link', action: 'open-ai', icon: 'browser' },
                 { label: cn ? '刷新状态' : 'Refresh', action: 'refresh', icon: 'refresh' },
                 { label: cn ? '同步模型' : 'Sync models', action: 'sync', icon: 'download' },
               ],
             },
-            { type: 'text', text: cn ? '也可在终端用 dsh-workbuddy login --site workbuddy|workbuddy-ai 登录。' : 'Or sign in from the terminal: dsh-workbuddy login --site ...', tone: 'muted' },
+            {
+              type: 'text',
+              text: cn
+                ? 'API Key 登录请在终端运行：dsh-workbuddy login --site workbuddy|workbuddy-ai --api-key <key>；浏览器登录也可在终端用 dsh-workbuddy login --site <站点> 完成。'
+                : 'API-key sign-in: run dsh-workbuddy login --site workbuddy|workbuddy-ai --api-key <key> in a terminal; browser sign-in also works there.',
+              tone: 'muted',
+            },
           ],
         }
       },
@@ -260,20 +253,35 @@ export function apply(ctx) {
         return () => { panelEmitters.delete(emit); clearInterval(timer) }
       },
       actions: {
+        // Some DSHGO builds ignore `link` on a pending result, so sign-in is a
+        // two-step flow: generate the link first, then a separate open action
+        // returns `{ link }` exactly like local-auto-login's Open action.
         'login-cn': () => ({
           pending: { label: zh({ locale: env.LANG }) ? '正在申请登录链接' : 'Getting sign-in link', timeoutMs: 30000 },
           result: async () => {
-            const url = await beginLogin(SITES.workbuddy)
-            return { link: url, toast: zh({ locale: env.LANG }) ? '在浏览器完成登录，回来点刷新' : 'Finish in the browser, then refresh' }
+            await beginLogin(SITES.workbuddy)
+            return { toast: zh({ locale: env.LANG }) ? '链接已生成，点「打开国内版链接」在浏览器完成' : 'Link ready; tap Open CN link', refresh: true }
           },
         }),
         'login-ai': () => ({
           pending: { label: zh({ locale: env.LANG }) ? '正在申请登录链接' : 'Getting sign-in link', timeoutMs: 30000 },
           result: async () => {
-            const url = await beginLogin(SITES['workbuddy-ai'])
-            return { link: url, toast: zh({ locale: env.LANG }) ? '在浏览器完成登录，回来点刷新' : 'Finish in the browser, then refresh' }
+            await beginLogin(SITES['workbuddy-ai'])
+            return { toast: zh({ locale: env.LANG }) ? '链接已生成，点「打开国际版链接」在浏览器完成' : 'Link ready; tap Open AI link', refresh: true }
           },
         }),
+        'open-cn': () => {
+          const link = state.loginUrls.workbuddy ?? ''
+          return link
+            ? { link, toast: zh({ locale: env.LANG }) ? '在浏览器完成登录后回来点刷新' : 'Finish in the browser, then refresh' }
+            : { toast: zh({ locale: env.LANG }) ? '先点「登录国内版」生成链接' : 'Tap Sign in CN first' }
+        },
+        'open-ai': () => {
+          const link = state.loginUrls['workbuddy-ai'] ?? ''
+          return link
+            ? { link, toast: zh({ locale: env.LANG }) ? '在浏览器完成登录后回来点刷新' : 'Finish in the browser, then refresh' }
+            : { toast: zh({ locale: env.LANG }) ? '先点「登录国际版」生成链接' : 'Tap Sign in AI first' }
+        },
         refresh: () => ({
           pending: { label: zh({ locale: env.LANG }) ? '正在刷新' : 'Refreshing', timeoutMs: 20000 },
           result: async () => {
@@ -302,7 +310,7 @@ export function apply(ctx) {
   ctx.effect(() => () => {
     panelEmitters.clear()
     stripEmitters.clear()
-  }, 'workbuddy: DSHGO panel emitters')
+  })
 }
 
 /** Resolve the auth file path (exported for tests). */
