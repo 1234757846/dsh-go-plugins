@@ -1,0 +1,22 @@
+# Example DSH patch overlay: mount dsh-plugin-workbuddy with its optional
+# built-in OpenAI-compatible reverse proxy enabled.
+#
+# The bundle layer already inserts the `workbuddy` row. A later layer (your
+# profile's cordis.patch.yml, $DSH_HOME/cordis.patch.yml, or a `--patch` file)
+# overrides that row by id, replacing its whole config:
+#
+#   dsh web --patch ./examples/cordis.patch.yml
+#
+# Copy the `gateway` block into your own config and adjust as needed.
+- id: workbuddy
+  name: dsh-plugin-workbuddy
+  config:
+    hideHarnessName: true
+    requestTimeoutMs: 1200000
+    catalogTtlMs: 300000
+    gateway:
+      enabled: true
+      host: 127.0.0.1
+      port: 8787
+      apiKey: ''
+      defaultProvider: workbuddy

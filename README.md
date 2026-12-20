@@ -12,6 +12,7 @@
 | [`local-aggregate`](packages/local-aggregate) | **聚合网关插件**：在 DSH 里看聚合网关的额度与用量，界面跟随系统语言 |
 | [`local-browser-bridge`](packages/local-browser-bridge) | **浏览器桥接**：把 `browser` 工具内置进引擎，助手直接驱动手机浏览器搜索、读页面、点按填写；一次性配对码换本机令牌，敏感命令走原生审批 |
 | [`local-dsgo-better`](packages/local-dsgo-better) | **DSGO BETTER · 虚拟机中心**：体检本机能不能跑虚拟机，管 Linux / Windows / OpenHarmony 模板，按真实探测结果给可执行的路线 |
+| [`dsh-plugin-workbuddy`](packages/dsh-plugin-workbuddy) | **WorkBuddy 双服适配器**：把国内版与国际版账号直接注册为 DSH 的 `workbuddy` / `workbuddy-ai` 模型提供方，支持浏览器/API Key 登录、实时模型目录、深度思考、工具调用，并自带 OpenAI 兼容反代网关 |
 
 这些插件都能在 dsh-go 的原生界面里出现：输入框上方的状态条、胶囊、面板、对话「信息」里的操作项。
 
@@ -98,6 +99,17 @@ dsh plugin --profile web add ~/dsh-go-plugins/packages/local-aggregate
 
 「全部功能 → DSGO BETTER · 虚拟机」→「重新体检」，先看这台手机能不能跑虚拟机，再按「这条路怎么走」挑路线。
 需要 `python3`。细节见 [`packages/local-dsgo-better/README.md`](packages/local-dsgo-better/README.md)。
+
+## dsh-plugin-workbuddy 快速上手
+
+这个插件面向标准 DSH（`0.3.0-rc.x`，桌面 / 手机引擎都可用），与上面依赖 `ctx.dshGo` 原生面板的插件不同：装好后直接在 DSH 的模型选择器里出现 `workbuddy`（国内版）和 `workbuddy-ai`（国际版）两个提供方。
+
+1. 装进当前 profile：`dsh plugin --profile web add ./packages/dsh-plugin-workbuddy`
+2. 登录账号：`dsh-workbuddy login --site workbuddy`（国内版）或 `--site workbuddy-ai`（国际版）；也支持 `--api-key <key>`，两个站点可同时登录。
+3. 重启 DSH，选择提供方与模型（如 `glm-5.3`、`deepseek-v4.1-flash`、`gpt-5.5`）。模型目录、推理档位、工具调用和流式输出都由插件直连 WorkBuddy 官方 API。
+4. 可选反代：`dsh-workbuddy serve --port 8787 --api-key local-secret`，或在插件配置中开启 `gateway.enabled`，随后任何 OpenAI 风格客户端都能用 `http://127.0.0.1:8787/v1`。
+
+完整配置、环境变量、协议细节与测试方法见 [`packages/dsh-plugin-workbuddy/README.md`](packages/dsh-plugin-workbuddy/README.md)。
 
 ## 在鸿蒙 / 卓易通上
 

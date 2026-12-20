@@ -1,0 +1,6 @@
+# The bundle layer of dsh-plugin-workbuddy: one row that mounts the plugin.
+# Both provider routes (`workbuddy` for the China build, `workbuddy-ai` for
+# the international build) are registered by the plugin itself.
+- insert:
+    - id: workbuddy
+      name: dsh-plugin-workbuddy
